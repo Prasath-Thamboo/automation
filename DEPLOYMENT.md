@@ -17,6 +17,16 @@ Monorepo Turborepo/pnpm. Trois livrables : **API** (`apps/api`, NestJS),
 
 Aucune donnée client ne doit transiter hors UE.
 
+**Promesse publique : hébergement en France, chez un hébergeur français**
+(landing, FAQ, politique de confidentialité, « Mon compte »). Choisir un
+hébergeur français et une région France pour la base, Redis et le stockage —
+ou faire revoir ces textes (`packages/copy`) avant la mise en ligne. Les
+prestataires de canaux et de notifications (Twilio, Meta, Expo, Stripe)
+traitent des données hors UE : la phrase « aucune donnée personnelle n'est
+transférée en dehors de l'Union européenne » de la politique de
+confidentialité est à faire valider par un juriste (clauses contractuelles
+types, liste des sous-traitants).
+
 ## 2. Variables d'environnement (production)
 
 Injectées par la plateforme (pas de fichier `.env` en prod). Référence complète

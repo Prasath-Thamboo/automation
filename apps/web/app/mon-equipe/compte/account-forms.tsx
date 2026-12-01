@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { cancelCopy } from "@velekya/copy";
 import {
   cancelSubscription,
   deleteAccount,
@@ -42,25 +43,32 @@ export function ExportButton() {
   );
 }
 
-export function CancelSubscriptionButton({ active }: { active: boolean }) {
+export function CancelSubscriptionButton({
+  active,
+  endsAt,
+}: {
+  active: boolean;
+  /** Fin de la période déjà payée (ou de l'essai) : le service continue jusque-là. */
+  endsAt: string | null;
+}) {
   const [pending, start] = useTransition();
   const [notice, setNotice] = useState<string>();
-  if (!active) return <p className="text-sm text-ink-500">Aucun abonnement actif.</p>;
+  if (!active) return <p className="text-sm text-ink-500">{cancelCopy.noActive}</p>;
   return (
     <div className="flex flex-col items-start gap-1">
       <button
         type="button"
         disabled={pending}
         onClick={() => {
-          if (!confirm("Résilier l'abonnement ? Vos assistants seront mis en pause.")) return;
+          if (!confirm(cancelCopy.confirm(endsAt))) return;
           start(async () => {
             const r = await cancelSubscription();
-            setNotice(r.error ?? "Abonnement résilié.");
+            setNotice(r.error ?? cancelCopy.done);
           });
         }}
         className="min-h-touch rounded-lg border-2 border-primary-900 px-5 py-2 text-sm font-semibold text-primary-900 disabled:opacity-60 bg-white transition-colors hover:bg-primary-50"
       >
-        Résilier mon abonnement
+        {cancelCopy.button}
       </button>
       {notice ? <span className="text-sm text-ink-700">{notice}</span> : null}
     </div>

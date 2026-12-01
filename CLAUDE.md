@@ -715,6 +715,21 @@ pnpm dev                        # api (:3333) + web (:3000)
   - Emails, devis, factures : couleurs de la charte (logo pas encore intégré).
   - Anti-jargon : « IA » et « intelligence artificielle » ajoutés (charte §6).
 
+- **Résiliation conforme aux CGV : faite (2026-12-01).**
+  - `Subscription.endsAt` (migration `20261201100000_subscription_ends_at`). Résilier
+    (`BillingService.cancelSubscription`) n'émet plus aucune facture mais le service
+    continue jusqu'à la fin de la période payée ou de l'essai (`endsAt =
+    currentPeriodEnd`) ; période impayée ou suppression du compte (`immediate`) →
+    arrêt tout de suite. À l'échéance (`runMonthlyBilling`, filet horaire
+    `contracts` sur la file `maintenance` → `endDueSubscriptions`) : `canceled` +
+    employés en pause (`endSubscription`). Reprise d'un employé refusée (409) une
+    fois le contrat terminé.
+  - Purge : compte résilié → effacé comme un compte supprimé
+    `RETENTION_CANCELED_ACCOUNT_DAYS` (défaut 30) jours après `endsAt`, sauf nouveau
+    contrat (`RetentionService`).
+  - Client : « reste au travail jusqu'au … » + « données exportables jusqu'au … »
+    (web Mon compte / Mes documents, mobile Mon compte). Copy `cancelCopy`.
+
 ### Notes Lot 18
 
 - **e2e 57/57** contre la pile (migration appliquée). La CSP a révélé que

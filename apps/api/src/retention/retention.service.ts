@@ -109,6 +109,48 @@ export class RetentionService {
       }
     }
 
+    // --- Comptes résiliés : le service a pris fin il y a plus du délai prévu
+    // (CGV : « exportables pendant 30 jours, puis supprimées »), et aucun
+    // nouveau contrat n'a été souscrit depuis. ---
+    const canceledCut = cut.canceledAccount;
+    const ended = canceledCut
+      ? await this.prisma.subscription.findMany({
+          where: { status: "canceled", endsAt: { lt: canceledCut } },
+          select: { organizationId: true },
+          distinct: ["organizationId"],
+        })
+      : [];
+    if (ended.length > 0) {
+      const reopened = await this.prisma.subscription.findMany({
+        where: {
+          organizationId: { in: ended.map((e) => e.organizationId) },
+          status: { not: "canceled" },
+        },
+        select: { organizationId: true },
+      });
+      const skip = new Set(reopened.map((r) => r.organizationId));
+      const orgs = await this.prisma.organization.findMany({
+        where: {
+          id: { in: ended.map((e) => e.organizationId).filter((id) => !skip.has(id)) },
+          deletedAt: null,
+          purgedAt: null,
+        },
+        select: { id: true },
+        orderBy: { createdAt: "asc" },
+        take: ACCOUNTS_PER_RUN,
+      });
+      for (const org of orgs) {
+        await this.prisma.membership.updateMany({
+          where: { organizationId: org.id, deletedAt: null },
+          data: { deletedAt: now },
+        });
+        await this.prisma.organization.update({ where: { id: org.id }, data: { deletedAt: now } });
+        const users = await this.purgeOrganization(org.id, now);
+        count("canceledAccounts", 1);
+        count("anonymizedUsers", users);
+      }
+    }
+
     if (Object.keys(report).length > 0) {
       this.logger.log(`Purge : ${JSON.stringify(report)}`);
       await this.audit.record({ action: "retention.purged", metadata: report });
@@ -117,7 +159,8 @@ export class RetentionService {
   }
 
   /**
-   * Efface les données personnelles d'une organisation supprimée. Garde la
+   * Efface les données personnelles d'une organisation supprimée (ou résiliée
+   * depuis plus du délai prévu). Garde la
    * ligne (les factures y sont rattachées) sous un nom neutre. Renvoie le
    * nombre d'utilisateurs anonymisés.
    */

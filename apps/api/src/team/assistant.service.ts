@@ -311,6 +311,17 @@ export class AssistantService {
     if (a.onboarding !== "termine") {
       throw new ConflictException("Terminez d'abord la mise en service.");
     }
+    // Contrat terminé (résiliation arrivée à échéance) : il ne reprend pas le travail.
+    const sub = await this.prisma.subscription.findFirst({
+      where: { organizationId },
+      orderBy: { createdAt: "desc" },
+      select: { status: true },
+    });
+    if (sub?.status === "canceled") {
+      throw new ConflictException(
+        "Votre contrat est terminé. Pour remettre votre employé au travail, souscrivez à nouveau depuis votre espace sur le site.",
+      );
+    }
     await this.setState(organizationId, id, "au_travail");
     return this.detail(organizationId, id);
   }

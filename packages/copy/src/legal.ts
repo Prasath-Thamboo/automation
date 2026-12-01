@@ -76,17 +76,21 @@ export const mentionsLegales: LegalPage = {
   ],
 };
 
+/** Durée de l'essai gratuit de la formule prête à l'emploi (`CATALOG_TRIAL_DAYS` côté serveur). */
+const TRIAL_DAYS = 14;
+
 export const conditionsGenerales: LegalPage = {
-  title: "Conditions générales",
+  title: "Conditions générales de vente et d'utilisation",
   intro:
-    "Ces conditions encadrent la préparation et la mise à disposition d'un employé virtuel, que vous choisissiez une formule prête à l'emploi ou sur mesure.",
-  lastUpdated: "2026-09-08",
+    "Ces conditions encadrent la préparation, la mise à disposition et l'utilisation d'un employé virtuel Velekya, que vous choisissiez une formule prête à l'emploi ou sur mesure. En souscrivant, ou en acceptant un devis, vous les acceptez.",
+  lastUpdated: "2026-12-01",
   sections: [
     {
       heading: "Objet",
       paragraphs: [
         "Velekya prépare, met à disposition et entretient pour votre entreprise un assistant qui répond à vos clients, prend des rendez-vous et gère des demandes courantes selon la fiche de poste convenue avec vous.",
         "Le périmètre exact — ce que l'assistant sait faire, ce qu'il ne fait pas — figure sur votre devis ou sur la fiche de la formule choisie.",
+        "Le service est réservé aux professionnels : entreprises, indépendants, professions libérales, associations. Il est souscrit pour les besoins de votre activité.",
       ],
     },
     {
@@ -97,9 +101,18 @@ export const conditionsGenerales: LegalPage = {
       ],
     },
     {
+      heading: "Essai gratuit",
+      paragraphs: [
+        `La formule prête à l'emploi commence par ${TRIAL_DAYS} jours d'essai gratuit. Aucune carte bancaire n'est demandée pour commencer.`,
+        "Pendant l'essai, votre assistant travaille comme pendant l'abonnement. La date de fin de l'essai est affichée dans « Mon compte » et dans « Mes documents ».",
+        "Si vous résiliez avant la fin de l'essai, vous ne payez rien : votre assistant continue jusqu'à la fin de l'essai, puis il s'arrête. Sinon, l'abonnement se poursuit et la première facture mensuelle est émise le jour où l'essai se termine.",
+        "Un assistant sur mesure n'a pas d'essai : il est préparé pour vous à partir du devis accepté.",
+      ],
+    },
+    {
       heading: "Prix et paiement",
       paragraphs: [
-        "Les prix affichés sont mensuels et toutes taxes comprises. Le paiement s'effectue par carte bancaire. Pour une formule prête à l'emploi, la première facture est émise à la fin de l'essai gratuit ; une résiliation pendant l'essai n'entraîne aucun paiement.",
+        "Les prix affichés sont mensuels et toutes taxes comprises. Le paiement s'effectue par carte bancaire.",
         "Vous pouvez enregistrer une carte depuis votre espace : chaque facture mensuelle est alors prélevée sur cette carte le jour de son émission, et vous recevez la facture par email. Sans carte enregistrée, ou si le prélèvement n'aboutit pas, vous êtes prévenu et vous réglez la facture depuis votre espace. Vous pouvez retirer ou remplacer la carte à tout moment ; nous ne conservons jamais son numéro, seulement les références de notre prestataire de paiement.",
         "Les factures sont numérotées de façon séquentielle et ne sont jamais modifiées après émission : une erreur est corrigée par un avoir.",
       ],
@@ -107,8 +120,40 @@ export const conditionsGenerales: LegalPage = {
     {
       heading: "Durée et résiliation",
       paragraphs: [
-        "L'abonnement est sans engagement de durée. Vous pouvez résilier à tout moment depuis votre espace, en un clic, sans pénalité ni préavis. Le service reste actif jusqu'à la fin de la période déjà payée.",
-        "Après résiliation, vos données restent exportables pendant 30 jours, puis elles sont supprimées.",
+        "L'abonnement est sans engagement de durée. Vous pouvez résilier à tout moment depuis « Mon compte », en un clic, sans pénalité ni préavis. Plus aucune facture n'est émise après la résiliation.",
+        "Le service reste actif jusqu'à la fin de la période déjà payée, ou jusqu'à la fin de l'essai. Votre assistant est alors mis en pause. Si une facture reste impayée au moment de la résiliation, ou si vous supprimez votre compte, le service s'arrête tout de suite.",
+        "Après la fin du service, vos données restent consultables et exportables depuis « Mon compte » pendant 30 jours, puis elles sont effacées. Les documents comptables (factures, avoirs, devis acceptés) sont conservés le temps imposé par la loi.",
+        "Vous pouvez souscrire de nouveau à tout moment.",
+      ],
+    },
+    {
+      heading: "Votre compte",
+      paragraphs: [
+        "Vous vous connectez avec un lien envoyé à votre adresse email, sans mot de passe. Gardez l'accès à cette boîte email pour vous : quiconque y accède peut se connecter à votre espace.",
+        "Le titulaire du compte gère le contrat, la carte enregistrée, la résiliation et la suppression du compte. Il est responsable des personnes de son entreprise à qui il donne accès à l'espace.",
+        "Si vous pensez qu'une personne non autorisée s'est connectée, écrivez-nous tout de suite : nous coupons les connexions en cours.",
+      ],
+    },
+    {
+      heading: "Bon usage du service",
+      paragraphs: [
+        "Votre assistant sert à répondre aux personnes qui contactent votre entreprise. Il ne doit pas servir à envoyer des messages non sollicités, à tromper vos clients, à diffuser des contenus illicites ou à collecter des informations sans rapport avec votre activité.",
+        "Vous ne cherchez pas à perturber le service, à accéder aux données d'une autre entreprise ou à contourner les protections mises en place.",
+      ],
+    },
+    {
+      heading: "Suspension",
+      paragraphs: [
+        "En cas de manquement grave à ces conditions, ou de facture impayée malgré nos relances, nous pouvons mettre votre assistant en pause. Nous vous prévenons d'abord par email et vous laissons le temps de régulariser, sauf urgence (atteinte à la sécurité du service ou à vos clients).",
+        "Votre assistant reprend dès que la situation est réglée. Vos données ne sont pas effacées pendant une suspension.",
+      ],
+    },
+    {
+      heading: "Vos données et celles de vos clients",
+      paragraphs: [
+        "Les informations que vous nous confiez et les échanges de votre assistant avec vos clients vous appartiennent. Nous ne les utilisons que pour faire fonctionner votre assistant, jamais pour autre chose.",
+        "Pour les données de vos clients, Velekya agit comme sous-traitant au sens du RGPD, pour votre compte et selon vos instructions. Le détail figure dans notre politique de confidentialité.",
+        "Vous pouvez exporter toutes vos données à tout moment depuis « Mon compte », et supprimer votre compte depuis le même écran.",
       ],
     },
     {
@@ -125,15 +170,28 @@ export const conditionsGenerales: LegalPage = {
       ],
     },
     {
+      heading: "Propriété",
+      paragraphs: [
+        "Le service Velekya, son site, son application et leurs contenus restent la propriété de Velekya. Votre abonnement vous donne le droit de les utiliser pour votre entreprise, pendant la durée du contrat.",
+      ],
+    },
+    {
       heading: "Responsabilité",
       paragraphs: [
         "La responsabilité de Velekya est limitée aux sommes versées au titre des trois derniers mois. Nous ne sommes pas responsables des conséquences d'informations erronées que vous nous auriez transmises.",
       ],
     },
     {
-      heading: "Médiation",
+      heading: "Modification des conditions",
       paragraphs: [
-        `En cas de litige non résolu, vous pouvez recourir gratuitement à un médiateur de la consommation : ${TODO}.`,
+        "Si nous modifions ces conditions, nous vous prévenons par email au moins 30 jours avant leur entrée en vigueur. Si elles ne vous conviennent pas, vous pouvez résilier sans frais avant cette date.",
+      ],
+    },
+    {
+      heading: "Réclamations et litiges",
+      paragraphs: [
+        `Pour toute réclamation, écrivez à ${legalIdentity.contactEmail}. Nous vous répondons et cherchons d'abord une solution amiable.`,
+        `Ces conditions sont soumises au droit français. À défaut d'accord amiable, tout litige relève des tribunaux compétents du ressort du siège de ${legalIdentity.publisher} (${legalIdentity.headOffice}).`,
       ],
     },
   ],
@@ -143,7 +201,7 @@ export const politiqueConfidentialite: LegalPage = {
   title: "Politique de confidentialité",
   intro:
     "Comment nous traitons vos données et celles de vos clients, et comment exercer vos droits.",
-  lastUpdated: "2026-09-08",
+  lastUpdated: "2026-12-01",
   sections: [
     {
       heading: "Responsable du traitement",
@@ -176,7 +234,7 @@ export const politiqueConfidentialite: LegalPage = {
     {
       heading: "Combien de temps nous les gardons",
       paragraphs: [
-        "Tant que votre contrat est actif. Après résiliation : 30 jours pour l'export, puis suppression. Les documents comptables sont conservés le temps imposé par la loi.",
+        "Tant que votre contrat est actif. Après la fin du service (à l'issue de la période déjà payée qui suit une résiliation) : 30 jours pour l'export, puis effacement. Les documents comptables sont conservés le temps imposé par la loi.",
       ],
     },
     {

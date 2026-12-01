@@ -13,12 +13,25 @@ const env = {
   RETENTION_WEBHOOK_DAYS: 90,
   RETENTION_PUSH_TOKEN_DAYS: 30,
   RETENTION_DELETED_ACCOUNT_DAYS: 30,
+  RETENTION_CANCELED_ACCOUNT_DAYS: 30,
   RETENTION_ACTIVITY_DAYS: 730,
 };
 
 const many = (count = 0) => ({ deleteMany: vi.fn().mockResolvedValue({ count }) });
 
-function setup(opts: { deletedOrgs?: string[]; users?: string[]; activity?: number } = {}) {
+function setup(
+  opts: {
+    deletedOrgs?: string[];
+    users?: string[];
+    activity?: number;
+    /** Organisations dont l'abonnement résilié a pris fin avant le délai. */
+    endedOrgs?: string[];
+    /** Parmi elles, celles qui ont souscrit un nouveau contrat depuis. */
+    reopenedOrgs?: string[];
+  } = {},
+) {
+  const ended = opts.endedOrgs ?? [];
+  const reopened = new Set(opts.reopenedOrgs ?? []);
   const prisma = {
     magicLink: many(3),
     session: many(2),
@@ -33,8 +46,18 @@ function setup(opts: { deletedOrgs?: string[]; users?: string[]; activity?: numb
     mission: many(0),
     savedCard: many(0),
     notificationPreference: many(0),
+    subscription: {
+      findMany: vi
+        .fn()
+        .mockResolvedValueOnce(ended.map((organizationId) => ({ organizationId })))
+        .mockResolvedValueOnce([...reopened].map((organizationId) => ({ organizationId }))),
+    },
+    membership: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     organization: {
-      findMany: vi.fn().mockResolvedValue((opts.deletedOrgs ?? []).map((id) => ({ id }))),
+      findMany: vi
+        .fn()
+        .mockResolvedValueOnce((opts.deletedOrgs ?? []).map((id) => ({ id })))
+        .mockResolvedValueOnce(ended.filter((id) => !reopened.has(id)).map((id) => ({ id }))),
       update: vi.fn().mockReturnValue("organization.update"),
     },
     user: {
@@ -62,6 +85,7 @@ describe("retentionCutoffs", () => {
       webhook: 90,
       pushToken: 30,
       deletedAccount: 30,
+      canceledAccount: 30,
       activity: 0,
     };
     const cut = retentionCutoffs(policy, NOW);
@@ -136,5 +160,39 @@ describe("RetentionService.run", () => {
     expect(report).toMatchObject({ deletedAccounts: 1, anonymizedUsers: 1 });
     // Le mock n'expose aucune table comptable : y toucher ferait échouer le test.
     expect(Object.keys(prisma)).not.toContain("invoice");
+  });
+
+  it("efface un compte résilié 30 jours après la fin du service (CGV)", async () => {
+    const { svc, prisma } = setup({ endedOrgs: ["org-2"], users: ["u-2"] });
+    const report = await svc.run(NOW);
+
+    expect(prisma.subscription.findMany.mock.calls[0]?.[0].where).toEqual({
+      status: "canceled",
+      endsAt: { lt: daysAgo(30) },
+    });
+    expect(prisma.organization.findMany.mock.calls[1]?.[0].where).toEqual({
+      id: { in: ["org-2"] },
+      deletedAt: null,
+      purgedAt: null,
+    });
+    expect(prisma.membership.updateMany).toHaveBeenCalledWith({
+      where: { organizationId: "org-2", deletedAt: null },
+      data: { deletedAt: NOW },
+    });
+    expect(prisma.assistant.deleteMany).toHaveBeenCalledWith({ where: { organizationId: "org-2" } });
+    expect(prisma.organization.update).toHaveBeenCalledWith({
+      where: { id: "org-2" },
+      data: { name: "Compte supprimé", slug: "supprime-org-2", purgedAt: NOW },
+    });
+    expect(report).toMatchObject({ canceledAccounts: 1, anonymizedUsers: 1 });
+  });
+
+  it("garde un compte résilié qui a souscrit un nouveau contrat", async () => {
+    const { svc, prisma } = setup({ endedOrgs: ["org-3"], reopenedOrgs: ["org-3"] });
+    const report = await svc.run(NOW);
+
+    expect(prisma.organization.findMany.mock.calls[1]?.[0].where.id).toEqual({ in: [] });
+    expect(prisma.membership.updateMany).not.toHaveBeenCalled();
+    expect(report.canceledAccounts).toBeUndefined();
   });
 });

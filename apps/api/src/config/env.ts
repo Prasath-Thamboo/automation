@@ -167,6 +167,9 @@ export const envSchema = z.object({
   RETENTION_PUSH_TOKEN_DAYS: z.coerce.number().int().min(1).default(30),
   /** Délai de grâce avant l'effacement d'un compte supprimé. */
   RETENTION_DELETED_ACCOUNT_DAYS: z.coerce.number().int().min(1).default(30),
+  /** Compte résilié : données exportables ce nombre de jours après la fin du
+   * service, puis effacées comme un compte supprimé (CGV). */
+  RETENTION_CANCELED_ACCOUNT_DAYS: z.coerce.number().int().min(1).default(30),
   /** Activité d'un compte actif (conversations, escalades traitées, rendez-vous
    * passés, questions d'aide). 0 = conservée tant que le compte existe. */
   RETENTION_ACTIVITY_DAYS: z.coerce.number().int().min(0).default(730),

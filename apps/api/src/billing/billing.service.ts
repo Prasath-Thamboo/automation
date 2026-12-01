@@ -149,23 +149,88 @@ export class BillingService {
     return { id: sub.id };
   }
 
-  /** Résiliation (§6). L'abonnement s'arrête ; les factures restent inchangées. */
-  async cancelSubscription(organizationId: string): Promise<SubscriptionSummary | null> {
+  /**
+   * Résiliation (§6, CGV « Durée et résiliation »). Sans pénalité ni préavis :
+   * plus aucune facture n'est émise, mais le service continue jusqu'à la fin de
+   * la période déjà payée — ou de l'essai, qui ne donne alors lieu à aucun
+   * paiement. Une période non réglée (`past_due`, `incomplete`…) ou
+   * `immediate` (suppression du compte) arrête le service tout de suite.
+   * Idempotent : une résiliation déjà enregistrée n'est pas repoussée.
+   */
+  async cancelSubscription(
+    organizationId: string,
+    opts: { immediate?: boolean; actorUserId?: string } = {},
+  ): Promise<SubscriptionSummary | null> {
     const sub = await this.prisma.subscription.findFirst({
       where: { organizationId, status: { in: ["active", "past_due", "paused", "incomplete"] } },
       orderBy: { createdAt: "desc" },
     });
     if (!sub) return null;
-    const updated = await this.prisma.subscription.update({
-      where: { id: sub.id },
-      data: { status: "canceled", canceledAt: new Date() },
-    });
+
+    const now = new Date();
+    const paidUntil =
+      sub.status === "active" && sub.currentPeriodEnd && sub.currentPeriodEnd > now
+        ? sub.currentPeriodEnd
+        : null;
+
+    if (!sub.canceledAt) {
+      await this.prisma.subscription.update({
+        where: { id: sub.id },
+        data: { canceledAt: now, endsAt: paidUntil ?? now },
+      });
+      await this.audit.record({
+        organizationId,
+        actorUserId: opts.actorUserId,
+        action: "subscription.canceled",
+        target: `subscription:${sub.id}`,
+        metadata: { endsAt: (paidUntil ?? now).toISOString() },
+      });
+    }
+
+    // Sinon, la fin du service est jouée par le job mensuel déjà programmé à
+    // `currentPeriodEnd`, avec `endDueSubscriptions` (maintenance) en filet.
+    if (opts.immediate || !paidUntil) await this.endSubscription(sub.id, now);
+
+    const updated = await this.prisma.subscription.findUniqueOrThrow({ where: { id: sub.id } });
+    return toSubSummary(updated);
+  }
+
+  /**
+   * Fin effective du service d'un abonnement résilié : statut `canceled`,
+   * employés mis en pause (leurs données restent consultables et exportables).
+   */
+  async endSubscription(subscriptionId: string, now: Date = new Date()): Promise<void> {
+    const sub = await this.prisma.subscription.findUnique({ where: { id: subscriptionId } });
+    if (!sub || sub.status === "canceled") return;
+    await this.prisma.$transaction([
+      this.prisma.subscription.update({
+        where: { id: sub.id },
+        data: {
+          status: "canceled",
+          canceledAt: sub.canceledAt ?? now,
+          endsAt: sub.endsAt && sub.endsAt < now ? sub.endsAt : now,
+        },
+      }),
+      this.prisma.assistant.updateMany({
+        where: { organizationId: sub.organizationId, state: "au_travail" },
+        data: { state: "en_pause", pausedAt: now },
+      }),
+    ]);
     await this.audit.record({
-      organizationId,
-      action: "subscription.canceled",
+      organizationId: sub.organizationId,
+      action: "subscription.ended",
       target: `subscription:${sub.id}`,
     });
-    return toSubSummary(updated);
+  }
+
+  /** Passage quotidien (maintenance) : termine les résiliations arrivées à échéance. */
+  async endDueSubscriptions(now: Date = new Date()): Promise<number> {
+    const due = await this.prisma.subscription.findMany({
+      where: { status: { not: "canceled" }, canceledAt: { not: null }, endsAt: { lte: now } },
+      select: { id: true },
+    });
+    for (const s of due) await this.endSubscription(s.id, now);
+    return due.length;
   }
 
   async issueInvoice(input: IssueInvoiceInput): Promise<Invoice> {
@@ -449,6 +514,12 @@ export class BillingService {
   async runMonthlyBilling(subscriptionId: string): Promise<void> {
     const sub = await this.prisma.subscription.findUnique({ where: { id: subscriptionId } });
     if (!sub || (sub.status !== "active" && sub.status !== "past_due")) return;
+    // Résilié : pas de nouvelle facture. Le service s'arrête à la fin de la
+    // période déjà payée (le job arrive à cette échéance, ou après).
+    if (sub.canceledAt) {
+      if (!sub.endsAt || sub.endsAt <= new Date()) await this.endSubscription(sub.id);
+      return;
+    }
 
     const org = await this.prisma.organization.findUnique({ where: { id: sub.organizationId } });
     const orgName = org?.name ?? "Votre entreprise";
@@ -823,6 +894,7 @@ function toSubSummary(sub: {
   setupCents: number;
   currentPeriodEnd: Date | null;
   canceledAt: Date | null;
+  endsAt: Date | null;
   trialEndsAt: Date | null;
 }): SubscriptionSummary {
   return {
@@ -833,6 +905,7 @@ function toSubSummary(sub: {
     setupEur: sub.setupCents / 100,
     currentPeriodEnd: sub.currentPeriodEnd ? sub.currentPeriodEnd.toISOString() : null,
     canceledAt: sub.canceledAt ? sub.canceledAt.toISOString() : null,
+    endsAt: sub.endsAt ? sub.endsAt.toISOString() : null,
     trialEndsAt: sub.trialEndsAt ? sub.trialEndsAt.toISOString() : null,
   };
 }

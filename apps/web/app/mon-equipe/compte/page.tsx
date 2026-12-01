@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { subscribeCopy } from "@velekya/copy";
+import { cancelCopy, subscribeCopy } from "@velekya/copy";
 import { sessionApi } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import {
@@ -34,7 +34,10 @@ export default async function ComptePage() {
 
   const acc = await (await sessionApi()).me.account();
   const isOwner = acc.role === "owner" || acc.role === "admin";
-  const subActive = acc.subscription != null && acc.subscription.status !== "canceled";
+  const sub = acc.subscription;
+  // Résiliation demandée : le service continue jusqu'à `endsAt` (CGV).
+  const cancelPending = sub != null && sub.canceledAt != null && sub.status !== "canceled";
+  const subActive = sub != null && sub.status !== "canceled" && sub.canceledAt == null;
 
   return (
     <section className="mx-auto max-w-prose px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
@@ -73,7 +76,7 @@ export default async function ComptePage() {
           <p className="mt-1 text-base text-ink-700">
             {SUB_STATUS[acc.subscription.status] ?? acc.subscription.status} ·{" "}
             {euro(acc.subscription.monthlyEur)} / mois
-            {acc.subscription.currentPeriodEnd
+            {acc.subscription.currentPeriodEnd && !acc.subscription.canceledAt
               ? ` · prochaine échéance le ${new Date(acc.subscription.currentPeriodEnd).toLocaleDateString("fr-FR")}`
               : ""}
             {acc.subscription.trialEndsAt && new Date(acc.subscription.trialEndsAt) > new Date() ? (
@@ -81,6 +84,21 @@ export default async function ComptePage() {
                 {subscribeCopy.trialUntil(
                   new Date(acc.subscription.trialEndsAt).toLocaleDateString("fr-FR"),
                 )}
+              </span>
+            ) : null}
+            {cancelPending && acc.subscription.endsAt ? (
+              <span className="mt-2 block font-semibold text-ink-900">
+                {cancelCopy.notice(acc.subscription.endsAt)}
+              </span>
+            ) : null}
+            {acc.subscription.status === "canceled" && acc.subscription.endsAt ? (
+              <span className="mt-2 block font-semibold text-ink-900">
+                {cancelCopy.ended(acc.subscription.endsAt)}
+              </span>
+            ) : null}
+            {acc.subscription.endsAt ? (
+              <span className="mt-1 block text-ink-700">
+                {cancelCopy.dataUntil(acc.subscription.endsAt)}
               </span>
             ) : null}
           </p>
@@ -92,9 +110,12 @@ export default async function ComptePage() {
             Voir mes factures
           </Link>
         </p>
-        {isOwner ? (
+        {isOwner && !cancelPending ? (
           <div className="mt-4">
-            <CancelSubscriptionButton active={subActive} />
+            <CancelSubscriptionButton
+              active={subActive}
+              endsAt={sub?.status === "active" ? (sub.currentPeriodEnd ?? null) : null}
+            />
           </div>
         ) : null}
       </div>

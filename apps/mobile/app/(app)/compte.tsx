@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { router } from "expo-router";
-import { mobileAccount as ax, subscribeCopy } from "@velekya/copy";
+import { cancelCopy, mobileAccount as ax, subscribeCopy } from "@velekya/copy";
 import { api } from "@/src/api";
 import { useAuth } from "@/src/auth";
 import { useQuery } from "@/src/use-query";
@@ -173,9 +173,19 @@ export default function CompteScreen() {
               </Text>
             ) : null}
             {sub.canceledAt ? (
-              <Text style={s.muted}>
-                {ax.contract.canceledLabel} {new Date(sub.canceledAt).toLocaleDateString("fr-FR")}
-              </Text>
+              <>
+                <Text style={s.muted}>
+                  {ax.contract.canceledLabel} {new Date(sub.canceledAt).toLocaleDateString("fr-FR")}
+                </Text>
+                {sub.endsAt ? (
+                  <Text style={s.body}>
+                    {sub.status === "canceled"
+                      ? cancelCopy.ended(sub.endsAt)
+                      : cancelCopy.notice(sub.endsAt)}{" "}
+                    {cancelCopy.dataUntil(sub.endsAt)}
+                  </Text>
+                ) : null}
+              </>
             ) : sub.currentPeriodEnd ? (
               <Text style={s.muted}>
                 {ax.contract.renewsLabel} :{" "}

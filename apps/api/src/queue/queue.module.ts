@@ -51,9 +51,10 @@ export interface PushJob {
 }
 
 /** Tâche système planifiée : purge des données échues (Lot 18), rechiffrement
- * des données de canal après une rotation de clé (Lot 19). */
+ * des données de canal après une rotation de clé (Lot 19), fin des contrats
+ * résiliés arrivés à échéance. */
 export interface MaintenanceJob {
-  type: "retention" | "rekey";
+  type: "retention" | "rekey" | "contracts";
 }
 
 /** Remise d'un message au client final par son canal (Lot 12). */

@@ -468,7 +468,12 @@ model Subscription {
   /// Référence côté fournisseur (Stripe subscription id, ou "fake").
   providerRef      String?
   startedAt        DateTime?          @db.Timestamptz(6)
+  /// Date de la demande de résiliation (le service peut continuer jusqu'à `endsAt`).
   canceledAt       DateTime?          @db.Timestamptz(6)
+  /// Fin du service : fin de la période déjà payée (ou de l'essai) au moment de
+  /// la résiliation. Les données restent exportables `RETENTION_CANCELED_ACCOUNT_DAYS`
+  /// jours après, puis sont effacées (`RetentionService`).
+  endsAt           DateTime?          @db.Timestamptz(6)
   currentPeriodEnd DateTime?          @db.Timestamptz(6)
   /// Lot 16 — fin de l'essai gratuit (offre prêt à l'emploi), null sinon.
   trialEndsAt      DateTime?          @db.Timestamptz(6)
@@ -479,6 +484,7 @@ model Subscription {
 
   @@index([organizationId])
   @@index([status])
+  @@index([endsAt])
   @@map("subscriptions")
 }
 

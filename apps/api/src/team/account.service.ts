@@ -62,11 +62,9 @@ export class AccountService {
 
   async cancelSubscription(user: SessionUser): Promise<AccountInfo> {
     this.requireOwner(user);
-    await this.billing.cancelSubscription(user.organizationId);
-    await this.prisma.assistant.updateMany({
-      where: { organizationId: user.organizationId, state: "au_travail" },
-      data: { state: "en_pause", pausedAt: new Date() },
-    });
+    // Le service continue jusqu'à la fin de la période payée (CGV) : les
+    // employés sont mis en pause à cette date, par `BillingService.endSubscription`.
+    await this.billing.cancelSubscription(user.organizationId, { actorUserId: user.id });
     await this.audit.record({
       organizationId: user.organizationId,
       actorUserId: user.id,
@@ -135,7 +133,7 @@ export class AccountService {
     const orgId = user.organizationId;
     const now = new Date();
 
-    await this.billing.cancelSubscription(orgId);
+    await this.billing.cancelSubscription(orgId, { immediate: true, actorUserId: user.id });
     await this.billing.removeSavedCard(orgId, user.id);
     await this.prisma.$transaction([
       this.prisma.assistant.updateMany({ where: { organizationId: orgId }, data: { deletedAt: now } }),

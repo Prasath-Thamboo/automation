@@ -11,6 +11,7 @@ export interface RetentionPolicy {
   webhook: number;
   pushToken: number;
   deletedAccount: number;
+  canceledAccount: number;
   activity: number;
 }
 
@@ -25,6 +26,7 @@ export function policyFromEnv(env: Env): RetentionPolicy {
     webhook: env.RETENTION_WEBHOOK_DAYS,
     pushToken: env.RETENTION_PUSH_TOKEN_DAYS,
     deletedAccount: env.RETENTION_DELETED_ACCOUNT_DAYS,
+    canceledAccount: env.RETENTION_CANCELED_ACCOUNT_DAYS,
     activity: env.RETENTION_ACTIVITY_DAYS,
   };
 }

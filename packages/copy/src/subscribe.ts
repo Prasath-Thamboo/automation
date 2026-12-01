@@ -59,3 +59,29 @@ function brandLabel(brand: string): string {
   };
   return names[brand] ?? brand.charAt(0).toUpperCase() + brand.slice(1);
 }
+
+/** Jours pendant lesquels les données d'un compte résilié restent exportables (CGV). */
+export const CANCELED_DATA_DAYS = 30;
+
+const frDay = (iso: string) => new Date(iso).toLocaleDateString("fr-FR");
+const plusDays = (iso: string, days: number) =>
+  new Date(new Date(iso).getTime() + days * 86_400_000).toISOString();
+
+/**
+ * Résiliation (CGV « Durée et résiliation ») : le service continue jusqu'à la
+ * fin de la période payée ; les données restent exportables 30 jours après.
+ */
+export const cancelCopy = {
+  button: "Résilier mon abonnement",
+  confirm: (endsAt: string | null) =>
+    endsAt && new Date(endsAt) > new Date()
+      ? `Résilier l'abonnement ? Votre employé reste au travail jusqu'au ${frDay(endsAt)}, puis il est mis en pause. Aucune pénalité, plus aucune facture.`
+      : "Résilier l'abonnement ? Votre employé sera mis en pause. Aucune pénalité, plus aucune facture.",
+  done: "Abonnement résilié.",
+  noActive: "Aucun abonnement actif.",
+  notice: (endsAt: string) =>
+    `Résilié : votre employé reste au travail jusqu'au ${frDay(endsAt)}. Aucune autre facture ne sera émise.`,
+  ended: (endsAt: string) => `Contrat terminé le ${frDay(endsAt)}.`,
+  dataUntil: (endsAt: string) =>
+    `Vos données restent exportables jusqu'au ${frDay(plusDays(endsAt, CANCELED_DATA_DAYS))}, puis elles seront effacées.`,
+} as const;

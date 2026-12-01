@@ -70,7 +70,10 @@ export interface SubscriptionSummary {
   monthlyEur: number;
   setupEur: number;
   currentPeriodEnd: string | null;
+  /** Date de la demande de résiliation. */
   canceledAt: string | null;
+  /** Fin du service après résiliation (fin de la période payée ou de l'essai). */
+  endsAt: string | null;
   /** Lot 16 — fin de l'essai gratuit (prêt à l'emploi), null sinon. */
   trialEndsAt: string | null;
 }
@@ -213,6 +216,7 @@ export const subscriptionSummarySchema: z.ZodType<SubscriptionSummary> = z.objec
   currentPeriodEnd: z.string().nullable(),
   trialEndsAt: z.string().nullable(),
   canceledAt: z.string().nullable(),
+  endsAt: z.string().nullable(),
 });
 
 export const savedCardViewSchema: z.ZodType<SavedCardView> = z.object({

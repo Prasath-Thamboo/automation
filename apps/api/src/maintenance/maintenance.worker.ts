@@ -17,6 +17,7 @@ import {
 } from "../queue/queue.module";
 import { RetentionService } from "../retention/retention.service";
 import { ChannelKeyRotationService } from "../channels/key-rotation.service";
+import { BillingService } from "../billing/billing.service";
 
 const REPEAT_OPTS: JobsOptions = { removeOnComplete: true, removeOnFail: 50 };
 
@@ -25,7 +26,9 @@ const REPEAT_OPTS: JobsOptions = { removeOnComplete: true, removeOnFail: 50 };
  * partageraient les jobs) :
  * - `retention` : purge quotidienne à 03:00 (Lot 18), si `RETENTION_ENABLED` ;
  * - `rekey` : rechiffrement des données de canal (Lot 19), au démarrage puis
- *   toutes les heures — ne fait rien quand tout est déjà sous la clé courante.
+ *   toutes les heures — ne fait rien quand tout est déjà sous la clé courante ;
+ * - `contracts` : toutes les heures, termine les résiliations arrivées à la fin
+ *   de la période payée (filet du job mensuel de la file `billing`).
  * `jobId` fixes => un seul planificateur, même avec plusieurs instances.
  */
 @Injectable()
@@ -39,6 +42,7 @@ export class MaintenanceWorker implements OnModuleInit, OnApplicationShutdown {
     @Inject(ENV) private readonly env: Env,
     private readonly retention: RetentionService,
     private readonly rotation: ChannelKeyRotationService,
+    private readonly billing: BillingService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -47,6 +51,7 @@ export class MaintenanceWorker implements OnModuleInit, OnApplicationShutdown {
       async (job) => {
         if (job.data.type === "retention") await this.retention.run();
         if (job.data.type === "rekey") await this.rotation.run();
+        if (job.data.type === "contracts") await this.billing.endDueSubscriptions();
       },
       { connection: this.redis },
     );
@@ -65,6 +70,11 @@ export class MaintenanceWorker implements OnModuleInit, OnApplicationShutdown {
         this.logger.log("Purge automatique désactivée (RETENTION_ENABLED=false).");
       }
       await this.queue.add("rekey", { type: "rekey" }, { ...REPEAT_OPTS, jobId: "rekey", repeat: { pattern: "20 * * * *" } });
+      await this.queue.add(
+        "contracts",
+        { type: "contracts" },
+        { ...REPEAT_OPTS, jobId: "contracts", repeat: { pattern: "40 * * * *" } },
+      );
       // Un passage tout de suite : une rotation se termine sans attendre l'heure.
       await this.queue.add("rekey", { type: "rekey" }, { ...REPEAT_OPTS, jobId: `rekey-boot-${Date.now()}` });
     } catch (err) {

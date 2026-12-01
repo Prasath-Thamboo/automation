@@ -61,7 +61,12 @@ export default async function AdminClientPage({ params }: { params: Promise<{ id
               <p>Prochaine échéance : {new Date(sub.currentPeriodEnd).toLocaleDateString("fr-FR")}</p>
             ) : null}
             {sub.canceledAt ? (
-              <p>Résilié le {new Date(sub.canceledAt).toLocaleDateString("fr-FR")}</p>
+              <p>
+                Résilié le {new Date(sub.canceledAt).toLocaleDateString("fr-FR")}
+                {sub.endsAt
+                  ? ` · fin du service ${sub.status === "canceled" ? "le" : "prévue le"} ${new Date(sub.endsAt).toLocaleDateString("fr-FR")}`
+                  : ""}
+              </p>
             ) : null}
           </div>
         ) : (

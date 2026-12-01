@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { InvoiceDoc } from "@velekya/api-client";
-import { subscribeCopy } from "@velekya/copy";
+import { cancelCopy, subscribeCopy } from "@velekya/copy";
 import { sessionApi } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { PayButton } from "./pay-button";
@@ -57,10 +57,18 @@ export default async function DocumentsPage({
           </p>
           <p className="mt-1 text-base text-ink-700">
             {euro(subscription.monthlyEur)} / mois
-            {subscription.currentPeriodEnd
+            {subscription.currentPeriodEnd && !subscription.canceledAt
               ? ` · prochaine échéance le ${frDate(subscription.currentPeriodEnd)}`
               : ""}
           </p>
+          {subscription.endsAt ? (
+            <p className="mt-1 text-base text-ink-700">
+              {subscription.status === "canceled"
+                ? cancelCopy.ended(subscription.endsAt)
+                : cancelCopy.notice(subscription.endsAt)}{" "}
+              {cancelCopy.dataUntil(subscription.endsAt)}
+            </p>
+          ) : null}
           {subscription.trialEndsAt && new Date(subscription.trialEndsAt) > new Date() ? (
             <p className="mt-2 inline-block rounded-full bg-primary-50 px-3 py-1 text-sm font-bold text-primary-700">
               {subscribeCopy.trialUntil(frDate(subscription.trialEndsAt))}
