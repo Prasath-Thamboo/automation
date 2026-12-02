@@ -8,6 +8,8 @@ const paths = [
   "/mentions-legales",
   "/cgv",
   "/confidentialite",
+  "/sous-traitance",
+  "/suppression-compte",
   "/cookies",
 ];
 

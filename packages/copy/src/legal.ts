@@ -1,6 +1,6 @@
 /**
  * Pages légales — mentions légales, conditions générales, politique de
- * confidentialité, cookies.
+ * confidentialité, accord de sous-traitance, suppression du compte, cookies.
  *
  * PROVISOIRE : les informations d'identité de l'éditeur (raison sociale, SIREN,
  * siège, hébergeur…) sont des marqueurs « [À COMPLÉTER] ». Ne rien inventer
@@ -28,49 +28,113 @@ export const legalIdentity = {
   legalForm: TODO, // forme juridique
   capital: TODO, // capital social
   siren: TODO,
-  rcs: TODO,
+  rcs: TODO, // ville du greffe
   vatNumber: TODO, // TVA intracommunautaire
   headOffice: TODO, // adresse du siège
-  publicationDirector: TODO, // directeur de la publication
+  publicationDirector: TODO, // directeur de la publication (nom, qualité)
   contactEmail: "bonjour@velekya.fr",
+  /**
+   * Hébergeur (LCEN art. 6) : Oracle Cloud Infrastructure, région Paris ou
+   * Marseille. Reprendre l'entité, l'adresse et le téléphone indiqués dans le
+   * contrat Oracle (à remplacer par le VPS France le jour de la migration).
+   */
   host: {
     name: TODO,
     address: TODO,
+    phone: TODO,
   },
-  dpoEmail: "confidentialite@velekya.fr",
+  /** Contact « données personnelles » (aucun DPO désigné à ce jour). */
+  privacyEmail: "confidentialite@velekya.fr",
 } as const;
+
+/**
+ * Prestataires qui traitent des données personnelles pour Velekya (sous-traitants
+ * au sens du RGPD). Même liste dans la politique de confidentialité et dans
+ * l'accord de sous-traitance. Entités juridiques et garanties à vérifier dans
+ * l'accord de traitement de chaque prestataire avant mise en ligne :
+ * - Oracle : entité du contrat Oracle Cloud, région Paris / Marseille.
+ * - Brevo : Sendinblue SAS (France).
+ * - Stripe : Stripe Payments Europe Ltd (Irlande) ; Stripe, Inc. (États-Unis).
+ * - Twilio : Twilio Ireland Ltd ; Twilio Inc. (États-Unis).
+ * - Meta : Meta Platforms Ireland Ltd ; Meta Platforms, Inc. (États-Unis).
+ * - Expo : 650 Industries, Inc. (États-Unis).
+ */
+export const subprocessors: readonly LegalSection[] = [
+  {
+    heading: "Oracle — hébergement",
+    paragraphs: [
+      "Héberge le site, l'application, la base de données et les sauvegardes, dans un centre de données situé en France.",
+    ],
+  },
+  {
+    heading: "Brevo — emails",
+    paragraphs: [
+      "Envoie les emails (lien de connexion, devis, factures, réponses de l'assistant) et reçoit les emails adressés à votre assistant. Données traitées dans l'Union européenne.",
+    ],
+  },
+  {
+    heading: "Stripe — paiement",
+    paragraphs: [
+      "Encaisse les paiements et conserve la carte bancaire si vous l'enregistrez. Velekya ne voit jamais le numéro de la carte. Certaines données peuvent être traitées aux États-Unis.",
+    ],
+  },
+  {
+    heading: "Twilio — SMS et appels",
+    paragraphs: [
+      "Reçoit et envoie les SMS et les appels adressés à votre assistant, si vous avez choisi ces moyens de contact. Certaines données peuvent être traitées aux États-Unis.",
+    ],
+  },
+  {
+    heading: "Meta — WhatsApp et Instagram",
+    paragraphs: [
+      "Achemine les messages WhatsApp et Instagram adressés à votre assistant, si vous avez choisi ces moyens de contact. Certaines données peuvent être traitées aux États-Unis.",
+    ],
+  },
+  {
+    heading: "Expo — notifications de l'application",
+    paragraphs: [
+      "Achemine les notifications vers votre téléphone, avec Apple et Google. Une notification contient un titre court, jamais le contenu complet d'un échange. Traitement aux États-Unis.",
+    ],
+  },
+];
 
 export const mentionsLegales: LegalPage = {
   title: "Mentions légales",
   intro:
-    "Informations sur l'éditeur du site et l'hébergeur, conformément à la loi pour la confiance dans l'économie numérique.",
-  lastUpdated: "2026-09-08",
+    "Informations sur l'éditeur du site et de l'application, et sur leur hébergeur, conformément à la loi pour la confiance dans l'économie numérique.",
+  lastUpdated: "2026-12-02",
   sections: [
     {
-      heading: "Éditeur du site",
+      heading: "Éditeur",
       paragraphs: [
-        `Le site velekya.fr est édité par ${legalIdentity.publisher}, ${legalIdentity.legalForm} au capital de ${legalIdentity.capital}, dont le siège social est situé ${legalIdentity.headOffice}.`,
-        `Immatriculée au registre du commerce et des sociétés sous le numéro ${legalIdentity.siren} (${legalIdentity.rcs}). Numéro de TVA intracommunautaire : ${legalIdentity.vatNumber}.`,
+        `Le site velekya.fr et l'application Velekya sont édités par ${legalIdentity.publisher}, ${legalIdentity.legalForm} au capital de ${legalIdentity.capital}, dont le siège social est situé ${legalIdentity.headOffice}.`,
+        `Immatriculée au registre du commerce et des sociétés de ${legalIdentity.rcs} sous le numéro ${legalIdentity.siren}. Numéro de TVA intracommunautaire : ${legalIdentity.vatNumber}.`,
         `Directeur de la publication : ${legalIdentity.publicationDirector}. Contact : ${legalIdentity.contactEmail}.`,
       ],
     },
     {
       heading: "Hébergement",
       paragraphs: [
-        `Le site et les données sont hébergés dans l'Union européenne par ${legalIdentity.host.name}, ${legalIdentity.host.address}.`,
-        "Les données personnelles ne sont jamais transférées en dehors de l'Union européenne.",
+        `Le site, l'application et leurs données sont hébergés en France par ${legalIdentity.host.name}, ${legalIdentity.host.address}, téléphone : ${legalIdentity.host.phone}.`,
+        "Les prestataires qui interviennent pour les emails, le paiement, les SMS, les messageries et les notifications sont listés dans notre politique de confidentialité.",
       ],
     },
     {
       heading: "Propriété intellectuelle",
       paragraphs: [
-        "L'ensemble des contenus de ce site (textes, visuels, mise en forme) est protégé. Toute reproduction sans autorisation est interdite.",
+        "La marque Velekya, son logo et l'ensemble des contenus du site et de l'application (textes, visuels, mise en forme) sont protégés. Toute reproduction ou réutilisation sans autorisation écrite est interdite.",
+      ],
+    },
+    {
+      heading: "Données personnelles et cookies",
+      paragraphs: [
+        "La façon dont nous traitons vos données est décrite dans la politique de confidentialité. Le site n'utilise que des cookies nécessaires à son fonctionnement : le détail figure sur la page « Cookies ».",
       ],
     },
     {
       heading: "Nous joindre",
       paragraphs: [
-        `Pour toute question sur le site ou son contenu, écrivez à ${legalIdentity.contactEmail}. Un bouton « Parler à un humain » est également disponible sur chaque page.`,
+        `Pour toute question sur le site ou son contenu, écrivez à ${legalIdentity.contactEmail}, ou utilisez le bouton « Parler à un humain » en bas de chaque page.`,
       ],
     },
   ],
@@ -83,7 +147,7 @@ export const conditionsGenerales: LegalPage = {
   title: "Conditions générales de vente et d'utilisation",
   intro:
     "Ces conditions encadrent la préparation, la mise à disposition et l'utilisation d'un employé virtuel Velekya, que vous choisissiez une formule prête à l'emploi ou sur mesure. En souscrivant, ou en acceptant un devis, vous les acceptez.",
-  lastUpdated: "2026-12-01",
+  lastUpdated: "2026-12-02",
   sections: [
     {
       heading: "Objet",
@@ -152,7 +216,7 @@ export const conditionsGenerales: LegalPage = {
       heading: "Vos données et celles de vos clients",
       paragraphs: [
         "Les informations que vous nous confiez et les échanges de votre assistant avec vos clients vous appartiennent. Nous ne les utilisons que pour faire fonctionner votre assistant, jamais pour autre chose.",
-        "Pour les données de vos clients, Velekya agit comme sous-traitant au sens du RGPD, pour votre compte et selon vos instructions. Le détail figure dans notre politique de confidentialité.",
+        "Pour les données de vos clients, Velekya agit comme sous-traitant au sens du RGPD, pour votre compte et selon vos instructions, dans les conditions de l'accord de sous-traitance des données, qui fait partie des présentes conditions.",
         "Vous pouvez exporter toutes vos données à tout moment depuis « Mon compte », et supprimer votre compte depuis le même écran.",
       ],
     },
@@ -200,54 +264,221 @@ export const conditionsGenerales: LegalPage = {
 export const politiqueConfidentialite: LegalPage = {
   title: "Politique de confidentialité",
   intro:
-    "Comment nous traitons vos données et celles de vos clients, et comment exercer vos droits.",
-  lastUpdated: "2026-12-01",
+    "Quelles données nous traitons, pourquoi, combien de temps, avec quels prestataires, et comment exercer vos droits. Elle vaut pour le site velekya.fr et pour l'application Velekya.",
+  lastUpdated: "2026-12-02",
   sections: [
     {
-      heading: "Responsable du traitement",
+      heading: "Qui est responsable",
       paragraphs: [
-        `${legalIdentity.publisher} est responsable du traitement des données collectées via velekya.fr et l'application. Délégué à la protection des données : ${legalIdentity.dpoEmail}.`,
+        `${legalIdentity.publisher} (« Velekya »), ${legalIdentity.headOffice}, est responsable des données de ses clients, de leurs équipes et des personnes qui demandent un devis.`,
+        "Pour les personnes qui contactent votre entreprise par l'intermédiaire de votre assistant (vos clients), c'est votre entreprise qui est responsable. Velekya agit alors comme sous-traitant, pour votre compte et selon vos instructions, dans les conditions de l'accord de sous-traitance.",
+        `Contact pour toute question sur vos données : ${legalIdentity.privacyEmail}.`,
       ],
     },
     {
-      heading: "Données que nous traitons",
+      heading: "Les données que nous traitons",
       paragraphs: [
-        "Pour votre compte : votre nom, votre adresse email, votre numéro de téléphone, les informations sur votre établissement et votre moyen de paiement.",
-        "Pour le fonctionnement de votre assistant : les échanges avec vos clients (messages, demandes, rendez-vous) et les consignes que vous ajoutez.",
-        "Techniques : journaux de connexion, strictement nécessaires à la sécurité, sans contenu personnel en clair.",
+        "Votre compte : votre nom, votre adresse email, votre numéro de téléphone, les informations sur votre établissement, les personnes de votre équipe que vous invitez.",
+        "Votre contrat : devis, preuve d'acceptation (nom saisi, date et heure, adresse IP), factures, avoirs, paiements. Si vous enregistrez une carte, nous ne gardons que sa marque, ses 4 derniers chiffres et sa date d'expiration ; le numéro reste chez notre prestataire de paiement.",
+        "Le travail de votre assistant : sa fiche de poste, vos consignes, vos réponses aux demandes qu'il vous transmet, ses horaires, et les échanges avec vos clients (nom, coordonnées, messages, rendez-vous).",
+        "Si vous demandez un devis : vos réponses au questionnaire et vos coordonnées.",
+        "Si vous utilisez l'application : un identifiant de notification pour votre téléphone, et vos réglages de notification.",
+        "Pour la sécurité : la date de vos connexions et un journal des actions importantes (souscription, résiliation, suppression), sans contenu personnel en clair.",
+        "Nous ne collectons ni votre position, ni vos contacts, ni vos photos. Nous n'utilisons ni publicité, ni outil de mesure d'audience, ni suivi d'un site à l'autre.",
       ],
     },
     {
-      heading: "Pourquoi nous les traitons",
+      heading: "Pourquoi, et sur quelle base",
       paragraphs: [
-        "Pour créer et faire fonctionner votre assistant, vous facturer, assurer la sécurité du service et répondre à vos demandes de support.",
-        "Nous n'utilisons jamais vos données ou celles de vos clients pour autre chose. Elles ne sont ni vendues, ni cédées, ni utilisées à des fins publicitaires.",
-      ],
-    },
-    {
-      heading: "Où sont hébergées vos données",
-      paragraphs: [
-        "Elles sont hébergées en France. Aucune donnée personnelle n'est transférée en dehors de l'Union européenne.",
-        "Les données personnelles sensibles sont chiffrées au repos, et tous les échanges sont chiffrés en transit.",
+        "Pour faire fonctionner votre compte et votre assistant, vous envoyer vos liens de connexion, vos notifications et répondre à vos questions : c'est nécessaire à l'exécution de notre contrat.",
+        "Pour préparer et vous envoyer un devis, puis le relancer : ce sont des mesures préalables au contrat, que vous avez demandées.",
+        "Pour établir les factures et les conserver : c'est une obligation légale.",
+        "Pour sécuriser le service, prévenir les abus et prouver l'acceptation d'un devis : c'est notre intérêt légitime.",
+        "Nous n'utilisons jamais vos données ou celles de vos clients pour autre chose. Elles ne sont ni vendues, ni cédées, ni utilisées à des fins publicitaires, ni utilisées pour entraîner un quelconque système.",
       ],
     },
     {
       heading: "Combien de temps nous les gardons",
       paragraphs: [
-        "Tant que votre contrat est actif. Après la fin du service (à l'issue de la période déjà payée qui suit une résiliation) : 30 jours pour l'export, puis effacement. Les documents comptables sont conservés le temps imposé par la loi.",
+        "Votre compte et vos réglages : pendant toute la durée du contrat.",
+        "Les échanges de votre assistant avec vos clients : 2 ans, puis ils sont effacés au fur et à mesure.",
+        "Après la fin du service (résiliation arrivée à échéance) : 30 jours pour vous laisser exporter vos données, puis effacement. Après la suppression de votre compte : effacement 30 jours plus tard.",
+        "Factures, avoirs, paiements, devis acceptés et leur preuve d'acceptation : 10 ans, comme l'impose la loi.",
+        "Questionnaire de devis non terminé : 90 jours. Demande de devis restée sans suite : 3 ans après le dernier contact.",
+        "Liens de connexion : 7 jours. Connexions expirées : 30 jours. Identifiant de notification d'un téléphone qui n'est plus utilisé : 30 jours.",
+        `Journal de sécurité : ${TODO}.`,
+      ],
+    },
+    {
+      heading: "Où sont hébergées vos données",
+      paragraphs: [
+        "Vos données sont hébergées en France.",
+        "Certains prestataires peuvent traiter des données hors de l'Union européenne, aux États-Unis : Stripe (paiement), Twilio (SMS et appels), Meta (WhatsApp et Instagram) et Expo (notifications). Ces transferts sont encadrés par la décision d'adéquation de la Commission européenne (« Data Privacy Framework ») ou par les clauses contractuelles types de la Commission européenne, selon le prestataire.",
+      ],
+    },
+    {
+      heading: "Nos prestataires",
+      paragraphs: [
+        "Chacun est lié à Velekya par un contrat conforme au RGPD et n'accède qu'aux données nécessaires à sa mission.",
+        ...subprocessors.map((s) => `${s.heading} : ${s.paragraphs.join(" ")}`),
+      ],
+    },
+    {
+      heading: "Sur votre téléphone",
+      paragraphs: [
+        "Votre connexion est conservée dans l'espace sécurisé du téléphone. Le déverrouillage par empreinte ou par visage est géré par votre téléphone : Velekya ne reçoit jamais ces informations.",
+        "Quand vous dictez une réponse, la reconnaissance vocale est assurée par Apple ou Google, qui peuvent traiter le son sur leurs serveurs selon les réglages de votre téléphone. Velekya ne reçoit que le texte, comme si vous l'aviez tapé.",
+        "Vous pouvez couper les notifications, ou certaines seulement, dans les réglages de l'application ou de votre téléphone.",
+      ],
+    },
+    {
+      heading: "Sécurité",
+      paragraphs: [
+        "Tous les échanges sont chiffrés. Les coordonnées de vos clients et les accès aux messageries sont chiffrés dans la base de données. La connexion se fait par un lien à usage unique, sans mot de passe à retenir.",
+        "Chaque entreprise ne voit que ses propres données. Les membres de l'équipe Velekya n'y accèdent que pour vous aider ou préparer votre assistant.",
       ],
     },
     {
       heading: "Vos droits",
       paragraphs: [
-        "Vous pouvez consulter, corriger, exporter ou supprimer vos données directement depuis votre espace, dans « Mon compte » — pas besoin de nous écrire.",
-        `Pour toute question, contactez ${legalIdentity.dpoEmail}. Vous pouvez aussi saisir la CNIL.`,
+        "Vous pouvez accéder à vos données, les corriger, les exporter, les effacer, en limiter l'utilisation ou vous opposer à un traitement fondé sur notre intérêt légitime. Vous pouvez aussi donner des directives sur le sort de vos données après votre décès.",
+        "Le plus simple : depuis « Mon compte », sur le site ou dans l'application, vous corrigez vos informations, exportez toutes vos données et supprimez votre compte, sans avoir à nous écrire.",
+        `Sinon, écrivez à ${legalIdentity.privacyEmail}. Nous répondons dans un délai d'un mois. Si notre réponse ne vous satisfait pas, vous pouvez saisir la CNIL (cnil.fr).`,
+        "Si vous êtes client d'une entreprise qui utilise Velekya, adressez-vous d'abord à elle : elle est responsable de vos données. Nous l'aiderons à vous répondre.",
       ],
     },
     {
-      heading: "Sous-traitants",
+      heading: "Modifications",
       paragraphs: [
-        "Nous faisons appel à des prestataires pour l'hébergement, l'envoi des emails et le paiement. Chacun est encadré par un contrat conforme au RGPD et n'accède qu'aux données strictement nécessaires.",
+        "Si cette politique change de façon importante, nous vous prévenons par email avant l'entrée en vigueur. La date de dernière mise à jour figure en haut de cette page.",
+      ],
+    },
+  ],
+};
+
+export const accordSousTraitance: LegalPage = {
+  title: "Accord de sous-traitance des données",
+  intro:
+    "Cet accord fait partie des conditions générales. Il encadre la façon dont Velekya traite, pour votre compte, les données des personnes qui contactent votre entreprise (article 28 du RGPD).",
+  lastUpdated: "2026-12-02",
+  sections: [
+    {
+      heading: "Les rôles",
+      paragraphs: [
+        "Votre entreprise (« le client ») est responsable du traitement des données de ses propres clients. Velekya est son sous-traitant : elle ne traite ces données que pour faire fonctionner l'assistant du client.",
+        "Cet accord s'applique pendant toute la durée du contrat, et jusqu'à l'effacement complet des données.",
+      ],
+    },
+    {
+      heading: "Le traitement",
+      paragraphs: [
+        "Ce que fait Velekya : recevoir les messages, emails, SMS, appels et messages WhatsApp ou Instagram adressés à l'assistant, y répondre, noter les rendez-vous, transmettre au client ce qui doit l'être, tenir le carnet de bord.",
+        "Personnes concernées : les clients, patients, prospects et toute personne qui contacte l'entreprise du client par l'intermédiaire de son assistant.",
+        "Données concernées : nom, coordonnées (email, numéro de téléphone, compte de messagerie), contenu des messages, rendez-vous, et toute information que ces personnes choisissent d'écrire.",
+        "Données sensibles : l'assistant n'en demande pas. Une personne peut toutefois en écrire d'elle-même (par exemple une douleur, chez un dentiste). Le client reste responsable de la base légale de ce traitement et de l'information de ses patients.",
+      ],
+    },
+    {
+      heading: "Les engagements de Velekya",
+      paragraphs: [
+        "Traiter les données uniquement sur les instructions du client : la fiche de poste, les consignes et les réglages choisis dans l'espace client. Si une instruction nous semble contraire au RGPD, nous vous le signalons.",
+        "Garantir la confidentialité : seules les personnes de l'équipe Velekya qui en ont besoin accèdent aux données, et elles sont tenues au secret.",
+        "Assurer la sécurité : échanges chiffrés, coordonnées chiffrées en base, cloisonnement entre entreprises, sauvegardes, accès réservés et tracés.",
+        "Ne jamais utiliser les données pour un autre usage, ni les vendre, ni les céder.",
+      ],
+    },
+    {
+      heading: "Les sous-traitants de Velekya",
+      paragraphs: [
+        "Le client autorise Velekya à faire appel aux prestataires listés ci-dessous. Chacun est soumis à des obligations de protection des données équivalentes à celles de cet accord.",
+        ...subprocessors.map((s) => `${s.heading} : ${s.paragraphs.join(" ")}`),
+        "Avant d'ajouter ou de remplacer un prestataire, nous prévenons le client par email au moins 30 jours à l'avance. S'il s'y oppose pour un motif légitime et qu'aucune solution n'est trouvée, il peut résilier sans frais.",
+      ],
+    },
+    {
+      heading: "Transferts hors de l'Union européenne",
+      paragraphs: [
+        "Les données sont hébergées en France. Lorsqu'un prestataire les traite aux États-Unis (paiement, SMS et appels, WhatsApp et Instagram, notifications), le transfert est encadré par la décision d'adéquation de la Commission européenne (« Data Privacy Framework ») ou par ses clauses contractuelles types.",
+      ],
+    },
+    {
+      heading: "Aide au client",
+      paragraphs: [
+        "Droits des personnes : le client peut consulter, exporter et effacer les échanges depuis son espace. Si une personne s'adresse directement à Velekya, nous transmettons sa demande au client sans délai.",
+        "Velekya aide le client, sur demande, à réaliser une analyse d'impact ou à répondre à la CNIL, en lui fournissant les informations dont elle dispose.",
+      ],
+    },
+    {
+      heading: "Violation de données",
+      paragraphs: [
+        "En cas de violation de données touchant le client, Velekya le prévient dans les meilleurs délais, et au plus tard 48 heures après en avoir eu connaissance, avec les informations utiles pour qu'il puisse, s'il le faut, la notifier à la CNIL et aux personnes concernées.",
+      ],
+    },
+    {
+      heading: "Fin du contrat",
+      paragraphs: [
+        "À la fin du service, le client dispose de 30 jours pour exporter ses données depuis son espace. Elles sont ensuite effacées, y compris chez nos prestataires, sauf ce que la loi nous oblige à conserver.",
+      ],
+    },
+    {
+      heading: "Contrôle",
+      paragraphs: [
+        "Velekya met à disposition du client, sur demande, les informations nécessaires pour vérifier le respect de cet accord. Un audit peut être réalisé une fois par an, aux frais du client, par un auditeur tenu au secret, avec un préavis de 30 jours.",
+      ],
+    },
+    {
+      heading: "Les engagements du client",
+      paragraphs: [
+        "Le client informe ses propres clients que leurs messages sont traités par son assistant Velekya, par exemple dans sa politique de confidentialité ou sur sa page de contact.",
+        "Il ne demande pas à son assistant de collecter des données sans rapport avec son activité.",
+      ],
+    },
+    {
+      heading: "Contact",
+      paragraphs: [
+        `Pour toute question sur cet accord : ${legalIdentity.privacyEmail}.`,
+      ],
+    },
+  ],
+};
+
+export const suppressionCompte: LegalPage = {
+  title: "Supprimer votre compte",
+  intro:
+    "Vous pouvez supprimer votre compte Velekya et ses données à tout moment, vous-même, depuis le site ou l'application.",
+  lastUpdated: "2026-12-02",
+  sections: [
+    {
+      heading: "Depuis l'application",
+      paragraphs: [
+        "Ouvrez « Mon équipe », puis « Mon compte », touchez « Fermer définitivement le compte » et confirmez.",
+      ],
+    },
+    {
+      heading: "Depuis le site",
+      paragraphs: [
+        "Connectez-vous sur velekya.fr, ouvrez « Mon compte », tapez « SUPPRIMER » dans la zone prévue, puis choisissez « Supprimer définitivement mon compte ».",
+        "Seul le titulaire du compte peut le supprimer. Les autres personnes de l'équipe peuvent lui demander de le faire.",
+      ],
+    },
+    {
+      heading: "Vous n'avez plus accès à votre compte",
+      paragraphs: [
+        `Écrivez à ${legalIdentity.privacyEmail} depuis l'adresse email de votre compte. Nous vérifions votre demande et supprimons le compte sous 30 jours au plus.`,
+      ],
+    },
+    {
+      heading: "Ce qui se passe ensuite",
+      paragraphs: [
+        "Votre assistant s'arrête tout de suite, votre contrat prend fin et vous êtes déconnecté de tous vos appareils. Aucune nouvelle facture n'est émise et la carte enregistrée est retirée.",
+        "La suppression est définitive : vous ne pouvez plus vous connecter. Votre compte, votre assistant, ses échanges, vos consignes et vos réglages sont conservés 30 jours sans que personne ne s'en serve, puis effacés.",
+        "Seuls restent, le temps imposé par la loi (10 ans), les factures, les avoirs, les paiements et les devis acceptés avec leur preuve d'acceptation.",
+      ],
+    },
+    {
+      heading: "Avant de supprimer",
+      paragraphs: [
+        "Exportez d'abord vos données depuis « Mon compte » : après la suppression, vous n'y aurez plus accès. Si vous voulez seulement arrêter de payer, la résiliation suffit : votre assistant travaille jusqu'à la fin de la période payée.",
       ],
     },
   ],

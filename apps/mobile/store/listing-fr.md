@@ -80,6 +80,7 @@ employé virtuel,accueil téléphonique,rendez-vous,TPE,artisan,secrétariat,sta
 - Assistance : `https://velekya.fr/contact`
 - Marketing : `https://velekya.fr`
 - Confidentialité : `https://velekya.fr/confidentialite`
+- Suppression du compte (Google Play, « Delete account URL ») : `https://velekya.fr/suppression-compte`
 
 ## Classification d'âge
 

@@ -36,9 +36,11 @@ d'analyse tiers. `NSPrivacyTracking` = false, `NSPrivacyTrackingDomains` vide.
   les alertes (escalade, souci de paiement, résumé quotidien). Désactivé
   automatiquement s'il devient invalide ; supprimé à la déconnexion.
 - **Dictée vocale** : la reconnaissance vocale est faite par le système
-  d'exploitation (`expo-speech-recognition`). Velekya ne reçoit que le **texte**
-  transcrit, comme si l'utilisateur l'avait tapé. Aucun enregistrement audio
-  n'est envoyé ni conservé.
+  d'exploitation (`expo-speech-recognition`) ; selon les réglages de l'appareil,
+  Apple ou Google peuvent traiter l'audio sur leurs serveurs (déclaré dans la
+  politique de confidentialité). Velekya ne reçoit que le **texte** transcrit,
+  comme si l'utilisateur l'avait tapé. Aucun enregistrement audio n'est reçu ni
+  conservé par Velekya.
 
 ## Suppression du compte
 

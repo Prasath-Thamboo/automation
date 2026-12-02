@@ -921,6 +921,10 @@ pnpm dev                        # api (:3333) + web (:3000)
 ### À renseigner avant mise en ligne du site public (Lot 1)
 
 `packages/copy/src/legal.ts` (`legalIdentity`) : raison sociale, forme juridique, capital,
-SIREN, RCS, TVA intracom, siège social, directeur de publication, hébergeur, médiateur
-conso. `packages/copy/src/site.ts` : téléphone du support. `packages/copy/src/offers.ts` :
+SIREN, RCS, TVA intracom, siège social, directeur de publication, hébergeur (entité
+Oracle du contrat : nom, adresse, téléphone). Durée du journal de sécurité dans
+`politiqueConfidentialite` (l'audit n'est pas purgé aujourd'hui). Entités juridiques des
+prestataires à vérifier (commentaire de `subprocessors`). Pages `/sous-traitance` (accord
+art. 28, partie des CGV) et `/suppression-compte` (URL exigée par Google Play) ajoutées le
+2026-12-02. `packages/copy/src/site.ts` : téléphone du support. `packages/copy/src/offers.ts` :
 prix définitifs (sinon repris tels quels du §7).

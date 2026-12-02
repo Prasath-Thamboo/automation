@@ -10,6 +10,12 @@ que `app-privacy.md`, format Google. Fiche interne, vocabulaire technique.
 - **Chiffrement en transit** : oui (HTTPS/TLS pour tous les appels API).
 - **L'utilisateur peut demander la suppression des données** : oui — dans l'app
   (« Mon compte » → « Fermer définitivement le compte ») et sur le web.
+- **URL de suppression du compte** (champ obligatoire de la Play Console) :
+  `https://velekya.fr/suppression-compte` — étapes, données effacées, données
+  conservées (comptables, 10 ans) et contact si l'accès est perdu.
+- **Prestataires** (Expo pour les notifications) : traitements pour le compte de
+  Velekya → « service provider », donc non déclarés comme « partage » au sens
+  Google. Liste complète dans la politique de confidentialité.
 - **Engagement Play Families** : sans objet (app professionnelle, pas destinée
   aux enfants).
 
