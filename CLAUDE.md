@@ -712,7 +712,11 @@ pnpm dev                        # api (:3333) + web (:3000)
     `darkBackground`… ; icônes régénérées par `node brand/generate-app-icons.mjs`
     (Chromium de Playwright) — `generate-placeholders.mjs` supprimé. Splash et icône
     adaptative sur fond bleu nuit.
-  - Emails, devis, factures : couleurs de la charte (logo pas encore intégré).
+  - Emails, devis, factures : couleurs de la charte + logo (2026-12-01). `apps/api/src/mail/brand.ts` :
+    `emailShell()` (gabarit commun des emails au patron) et `LOGO_SVG` (devis / factures). Emails :
+    PNG joint en image intégrée `cid:velekya-logo` par `MailService` (le SVG ne s'affiche pas dans
+    Gmail / Outlook) ; `node brand/generate-email-logo.mjs` régénère `brand/velekya-logo-email.png`
+    et `brand-logo-png.ts`. Les réponses d'un employé aux clients finaux n'ont pas de logo.
   - Anti-jargon : « IA » et « intelligence artificielle » ajoutés (charte §6).
 
 - **Résiliation conforme aux CGV : faite (2026-12-01).**

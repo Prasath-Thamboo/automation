@@ -2,6 +2,8 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { createTransport, type Transporter } from "nodemailer";
 import { ENV } from "../config/config.module";
 import type { Env } from "../config/env";
+import { EMAIL_LOGO_CID } from "./brand";
+import { EMAIL_LOGO_PNG_BASE64 } from "./brand-logo-png";
 
 export interface OutgoingMail {
   to: string;
@@ -37,7 +39,23 @@ export class MailService {
 
   /** Envoie et renvoie l'identifiant `Message-ID` attribué. */
   async send(mail: OutgoingMail): Promise<string | null> {
-    const info = (await this.transporter.sendMail({ ...mail, from: mail.from ?? this.from })) as {
+    // Logo de la charte : joint seulement si le gabarit y fait référence.
+    const attachments = mail.html.includes(`cid:${EMAIL_LOGO_CID}`)
+      ? [
+          {
+            filename: "velekya.png",
+            content: Buffer.from(EMAIL_LOGO_PNG_BASE64, "base64"),
+            contentType: "image/png",
+            cid: EMAIL_LOGO_CID,
+            contentDisposition: "inline" as const,
+          },
+        ]
+      : undefined;
+    const info = (await this.transporter.sendMail({
+      ...mail,
+      from: mail.from ?? this.from,
+      ...(attachments ? { attachments } : {}),
+    })) as {
       messageId?: string;
     };
     this.logger.log(`Email « ${mail.subject} » envoyé à ${redact(mail.to)}`);

@@ -1,3 +1,4 @@
+import { LOGO_SVG } from "../mail/brand";
 import type { PublicQuote } from "@velekya/types";
 
 /**
@@ -31,6 +32,7 @@ export function renderQuoteDocument(q: PublicQuote): string {
   h2{font-size:16px;margin:28px 0 8px;border-bottom:1px solid #E4EAEF;padding-bottom:4px}
   .head{display:flex;justify-content:space-between;align-items:baseline}
   .muted{color:#56677A;font-size:14px}
+  .logo svg{display:block;height:48px;width:auto}
   ul{margin:6px 0;padding-left:20px}
   table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
   th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #E4EAEF}
@@ -40,7 +42,7 @@ export function renderQuoteDocument(q: PublicQuote): string {
   @media print{body{margin:0}}
 </style></head><body>
   <div class="head">
-    <h1>Velekya</h1>
+    <div class="logo">${LOGO_SVG}</div>
     <div class="muted">Devis n° ${escape(q.number)}<br>${new Date().toLocaleDateString("fr-FR")}</div>
   </div>
   <p class="muted">Pour ${escape(q.content.company)}${q.content.contactName ? ` — à l'attention de ${escape(q.content.contactName)}` : ""}</p>

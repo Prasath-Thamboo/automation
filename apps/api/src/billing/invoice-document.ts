@@ -1,3 +1,4 @@
+import { LOGO_SVG } from "../mail/brand";
 import type { InvoiceDoc } from "@velekya/types";
 
 const euro = (n: number) =>
@@ -47,7 +48,10 @@ export function renderInvoiceDocument(inv: InvoiceDoc): string {
   .legal{margin-top:28px;font-size:11px;color:#56677A;border-top:1px solid #E4EAEF;padding-top:10px}
   .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#EEF3F7;color:#0F1F2E}
   @media print{body{margin:0}}
+  .logo{margin-bottom:20px}
+  .logo svg{display:block;height:44px;width:auto}
 </style></head><body>
+  <div class="logo">${LOGO_SVG}</div>
   <div style="display:flex;justify-content:space-between;align-items:baseline">
     <h1>${esc(KIND_LABEL[inv.kind])}</h1>
     <span class="badge">${STATUS_LABEL[inv.status]}</span>

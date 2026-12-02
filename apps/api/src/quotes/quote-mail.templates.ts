@@ -1,6 +1,7 @@
 import type { OutgoingMail } from "../mail/mail.service";
+import { emailShell } from "../mail/brand";
 
-const shell = (bodyHtml: string) => `<!doctype html><html lang="fr"><body style="font-family: system-ui, -apple-system, Segoe UI, sans-serif; color:#1B2A38; line-height:1.5;">${bodyHtml}<p style="margin-top:24px;">— Velekya</p></body></html>`;
+const shell = emailShell;
 
 const button = (href: string, label: string) =>
   `<p><a href="${href}" style="display:inline-block; background:#9E1F3F; color:#fff; padding:12px 20px; border-radius:12px; text-decoration:none; font-weight:600;">${label}</a></p>`;
