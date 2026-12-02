@@ -1,0 +1,20 @@
+# Contexte de l'image de production (deploy/Dockerfile).
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/.expo
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+.git
+.github
+.env
+.env.*
+!.env.example
+deploy/.env
+deploy/backups
+e2e/test-results
+e2e/playwright-report
+graphify-out
+apps/mobile/credentials

@@ -1,0 +1,146 @@
+# Pile de production Velekya sur un seul serveur.
+#
+#   cd deploy && docker compose -f docker-compose.prod.yml --env-file .env up -d
+#
+# Ne pas lancer à la main : passer par install.sh (1re fois) puis update.sh.
+# Seul Caddy est exposé (80/443) ; base, Redis, API et site restent sur le
+# réseau interne. Caddy obtient et renouvelle les certificats HTTPS tout seul.
+
+name: velekya-prod
+
+x-app: &app
+  image: velekya-app:latest
+  env_file: .env
+  restart: unless-stopped
+  init: true
+  environment:
+    NODE_ENV: production
+    DATABASE_URL: postgresql://velekya:${POSTGRES_PASSWORD}@postgres:5432/velekya?schema=public
+    REDIS_URL: redis://redis:6379
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: velekya
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans deploy/.env}
+      POSTGRES_DB: velekya
+      TZ: Europe/Paris
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U velekya"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Files BullMQ : persistance AOF + politique sans éviction (exigée par BullMQ).
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Applique les migrations Prisma puis s'arrête. L'API attend qu'il ait réussi.
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["pnpm", "--filter", "@velekya/api", "exec", "prisma", "migrate", "deploy"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    command: ["node", "apps/api/dist/main.js"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3333/api/v1/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    stop_grace_period: 30s
+
+  web:
+    <<: *app
+    working_dir: /app/apps/web
+    command: ["pnpm", "exec", "next", "start", "--port", "3000"]
+    depends_on:
+      api: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN manquant dans deploy/.env}
+      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN manquant dans deploy/.env}
+      N8N_DOMAIN: ${N8N_DOMAIN:-}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant dans deploy/.env}
+    # Les domaines publics pointent aussi, à l'intérieur, vers Caddy : le site
+    # appelle l'API (et l'API appelle n8n) par leur adresse https sans ressortir
+    # par l'IP publique du serveur.
+    networks:
+      default:
+        aliases:
+          - ${SITE_DOMAIN}
+          - ${API_DOMAIN}
+          - ${N8N_DOMAIN:-n8n.invalid}
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - web
+
+  # Moteur n8n (facultatif) : COMPOSE_PROFILES=n8n dans deploy/.env, puis
+  # deploy/caddy/extra/n8n.caddy (voir README.md, « Brancher n8n »).
+  n8n:
+    image: n8nio/n8n:1.80.0
+    profiles: ["n8n"]
+    restart: unless-stopped
+    environment:
+      GENERIC_TIMEZONE: Europe/Paris
+      TZ: Europe/Paris
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_HOST: ${N8N_DOMAIN:-localhost}
+      N8N_PROTOCOL: https
+      WEBHOOK_URL: https://${N8N_DOMAIN:-localhost}/
+      N8N_PROXY_HOPS: "1"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-}
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+  n8n_data:

@@ -57,6 +57,9 @@ export const envSchema = z.object({
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   SMTP_SECURE: booleanish.default("false"),
+  /** Identifiants SMTP (relais Brevo… en production). Sans eux : envoi sans authentification (mailpit). */
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().default("Velekya <bonjour@velekya.local>"),
   /** Lot 15 — boîte de l'équipe Velekya qui reçoit les questions transmises (défaut : MAIL_FROM). */
   HELP_DESK_EMAIL: z.string().email().optional(),

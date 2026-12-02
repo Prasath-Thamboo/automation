@@ -28,7 +28,7 @@ export const faq: readonly FaqItem[] = [
   },
   {
     q: "Où sont mes données ?",
-    a: "En France, chez un hébergeur français. Elles ne servent qu'à faire fonctionner votre assistant, à rien d'autre. Vous pouvez tout exporter ou tout effacer depuis votre espace, quand vous voulez.",
+    a: "Elles sont hébergées en France. Elles ne servent qu'à faire fonctionner votre assistant, à rien d'autre. Vous pouvez tout exporter ou tout effacer depuis votre espace, quand vous voulez.",
   },
   {
     q: "Qui peut lire les conversations de mes clients ?",

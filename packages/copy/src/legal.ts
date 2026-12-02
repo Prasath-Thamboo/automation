@@ -227,7 +227,7 @@ export const politiqueConfidentialite: LegalPage = {
     {
       heading: "Où sont hébergées vos données",
       paragraphs: [
-        "En France, chez un hébergeur français. Aucune donnée personnelle n'est transférée en dehors de l'Union européenne.",
+        "Elles sont hébergées en France. Aucune donnée personnelle n'est transférée en dehors de l'Union européenne.",
         "Les données personnelles sensibles sont chiffrées au repos, et tous les échanges sont chiffrés en transit.",
       ],
     },

@@ -28,3 +28,8 @@ apps/mobile/credentials/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Serveur de production (deploy/)
+deploy/backups/
+deploy/.seeded
+deploy/caddy/extra/*.caddy

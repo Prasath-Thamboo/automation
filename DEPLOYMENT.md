@@ -6,6 +6,10 @@ Monorepo Turborepo/pnpm. Trois livrables : **API** (`apps/api`, NestJS),
 
 À lire avec `SECURITY.md` et le §9.4 du cahier des charges.
 
+**Kit de mise en ligne sur un serveur unique** (Docker + Caddy, Oracle Always
+Free puis VPS payant) : `deploy/README.md`. Le présent document reste la
+référence des variables et des contraintes.
+
 ## 1. Services managés (région UE)
 
 | Service | Usage | Contrainte |
@@ -17,10 +21,11 @@ Monorepo Turborepo/pnpm. Trois livrables : **API** (`apps/api`, NestJS),
 
 Aucune donnée client ne doit transiter hors UE.
 
-**Promesse publique : hébergement en France, chez un hébergeur français**
-(landing, FAQ, politique de confidentialité, « Mon compte »). Choisir un
-hébergeur français et une région France pour la base, Redis et le stockage —
-ou faire revoir ces textes (`packages/copy`) avant la mise en ligne. Les
+**Promesse publique : données hébergées en France** (landing, FAQ, politique
+de confidentialité). Choisir une région France pour la base, Redis et le
+stockage — ou faire revoir ces textes (`packages/copy`) avant la mise en ligne.
+La phrase ne dit plus « chez un hébergeur français » (2026-12-02) : elle reste
+vraie sur Oracle Cloud région Paris / Marseille comme chez OVHcloud. Les
 prestataires de canaux et de notifications (Twilio, Meta, Expo, Stripe)
 traitent des données hors UE : la phrase « aucune donnée personnelle n'est
 transférée en dehors de l'Union européenne » de la politique de
@@ -43,6 +48,7 @@ et valeurs de dev : `.env.example`. Points d'attention en production :
 | `RATE_LIMIT_DISABLED` | **non défini / `false`** (le démarrage échoue si `true` en prod) |
 | `RATE_LIMIT_MAX` / `RATE_LIMIT_TTL_SECONDS` | ajuster selon la charge (défaut 120 / 60 s) |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `MAIL_FROM` | SMTP réel (`SMTP_SECURE=true` si port 465) |
+| `SMTP_USER` / `SMTP_PASS` | identifiants du relais SMTP (Brevo…) ; absents = envoi sans authentification (mailpit) |
 | `HELP_DESK_EMAIL` | Boîte de l'équipe qui reçoit les questions « Une question ? » transmises (défaut : `MAIL_FROM`) |
 | `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` / `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_FORCE_PATH_STYLE` | stockage objet UE |
 | `PAYMENT_PROVIDER` | `stripe` |
@@ -110,7 +116,12 @@ pnpm --filter @velekya/api exec prisma migrate deploy
 
 `prisma migrate deploy` n'applique que des migrations existantes (pas de
 génération, pas de reset). Ne **jamais** lancer `migrate reset` ou `db push` en
-production. Pas de `db:seed` en production.
+production.
+
+Données de départ : uniquement `SEED_MODE=production` (fait une fois par
+`deploy/install.sh`) — compte admin `SEED_STAFF_EMAIL`, catalogue, barème,
+aide ; pas de compte de démonstration, et aucune ligne existante réécrite.
+Jamais le seed de développement.
 
 ## 5. Démarrage
 

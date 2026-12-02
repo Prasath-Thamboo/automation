@@ -1,0 +1,25 @@
+# Reverse proxy + HTTPS automatique (Let's Encrypt). Domaines lus dans deploy/.env.
+{
+	email {$ACME_EMAIL}
+}
+
+# Site public, espace client et back-office (/admin).
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+# API (web, mobile, webhooks Stripe / Brevo / Twilio / Meta).
+{$API_DOMAIN} {
+	request_body {
+		max_size 5MB
+	}
+	reverse_proxy api:3333
+}
+
+# Blocs facultatifs (n8n…) : copier un *.caddy dans extra/ — voir README.md.
+import extra/*.caddy

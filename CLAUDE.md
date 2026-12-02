@@ -734,6 +734,22 @@ pnpm dev                        # api (:3333) + web (:3000)
   - Client : « reste au travail jusqu'au … » + « données exportables jusqu'au … »
     (web Mon compte / Mes documents, mobile Mon compte). Copy `cancelCopy`.
 
+- **Kit de mise en ligne : fait (2026-12-02).** Dossier `deploy/` : un seul serveur
+  Docker (Oracle Always Free région Paris/Marseille en phase 1, VPS France au 1er
+  client). `Dockerfile` (image unique API + web, construite sur le serveur car
+  `NEXT_PUBLIC_*` est figé au build ; amd64/arm64), `docker-compose.prod.yml`
+  (postgres, redis AOF, `migrate` one-shot, api, web, caddy HTTPS auto, n8n en
+  profil ; les domaines sont des alias réseau de Caddy → le site joint l'API sans
+  ressortir), `caddy/Caddyfile` (+ `extra/*.caddy` facultatifs), `env.example`
+  → `deploy/.env` (secrets générés), `install.sh` / `update.sh [--rollback]` /
+  `backup.sh` (cron 02:30, rclone facultatif) / `restore.sh`, guide `deploy/README.md`.
+  Seed `SEED_MODE=production` : pas de compte démo, admin = `SEED_STAFF_EMAIL`,
+  n'écrase rien d'existant. API : `SMTP_USER` / `SMTP_PASS` (auth SMTP, manquait).
+  Textes « chez un hébergeur français » → « hébergées en France ».
+  Testé en local (amd64) : build, migrations, seed ×2, santé, pages via Caddy,
+  redirections www/http, auth SMTP réelle tentée, dump/restore. Pas encore joué
+  sur un vrai serveur ARM.
+
 ### Notes Lot 18
 
 - **e2e 57/57** contre la pile (migration appliquée). La CSP a révélé que
