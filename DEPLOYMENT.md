@@ -226,3 +226,39 @@ ou par hygiène (annuelle). Aucune interruption de service.
 
 Une configuration incohérente (clé de mauvaise taille, version en double,
 format invalide) empêche l'API de démarrer — erreur explicite au boot.
+
+## 11. Prestataires et RGPD (vérifié le 2026-12-02)
+
+Liste publiée : `subprocessors` dans `packages/copy/src/legal.ts` (politique de
+confidentialité + accord de sous-traitance). Vérification faite sur les pages
+publiques des prestataires, **pas** sur les contrats signés : à reconfirmer à
+l'ouverture de chaque compte, et à refaire si un prestataire change.
+
+| Prestataire | Accord de traitement (DPA) | Où sont les données | Transferts hors UE | À faire à l'ouverture du compte |
+|---|---|---|---|---|
+| **Oracle** (hébergement) | DPA Oracle Services, intégré au contrat | Région choisie à l'activation (Paris ou Marseille) | Accès ponctuel du support hors UE : BCR-p + CCT. Pas de certification DPF trouvée | Choisir Paris/Marseille **comme région d'origine** (non modifiable). Noter l'entité contractante pour `legalIdentity.host` |
+| **Brevo** (emails) | Annexe 3 des CGU, acceptée à l'inscription | UE : OVHcloud France/Allemagne, sauvegardes Google Cloud Belgique | Aucun annoncé | Rien de plus. Télécharger le DPA pour le registre |
+| **Stripe** (paiement) | DPA avec Stripe Payments Europe Ltd (compte hors Amériques), inclus dans le contrat | UE + États-Unis | Vers Stripe, LLC : DPF (en premier), CCT en secours | Créer le compte en **France**. Stripe est aussi responsable de traitement pour la fraude et la réglementation (mentionné dans la politique) |
+| **Twilio** (SMS, appels) | Data Protection Addendum, inclus dans les conditions | États-Unis par défaut. **Région Irlande (IE1) disponible pour les SMS** (GA juin 2026), pas pour les appels | DPF + CCT ; support hors UE possible même en IE1 | Facultatif : passer les SMS en IE1 = clés propres à la région + `TWILIO_API_URL=https://api.dublin.ie1.twilio.com` (à tester, les appels restent en US1) |
+| **Meta — WhatsApp** | WhatsApp Business Data Processing Terms (WhatsApp Ireland = sous-traitant) | Serveurs Meta ; « Local Storage » existe, présence d'un pays UE non confirmée | Vers WhatsApp LLC / Meta Platforms, Inc. : DPF (CCT en secours) | Accepter les conditions dans le Business Manager |
+| **Meta — Instagram** | **Aucune condition de sous-traitance propre trouvée** (Meta Platform Terms seulement) | Serveurs Meta | — | Vérifier dans les Platform Terms le rôle de Meta. À défaut, Meta est plutôt responsable de traitement indépendant |
+| **Expo** (notifications) | CCT module 2 dans les CGU (section 3.2) ; DPA dédié non trouvé | États-Unis ; sous-traitants Apple (APNs) et Google (FCM) | CCT ; Expo se déclare conforme DPF | Conserve les identifiants de notification, **pas** le contenu après envoi. Nos notifications contiennent jusqu'à 140 caractères de la demande d'un client final |
+
+Encore à vérifier toi-même (5 min) : statut **actif** de Stripe, Twilio, Meta
+et Expo sur la liste officielle <https://www.dataprivacyframework.gov/list>.
+
+À tenir à jour : un **registre des traitements** (art. 30) avec ce tableau, les
+DPA téléchargés et les durées de `politiqueConfidentialite`.
+
+Sources : [Oracle DPA](https://www.oracle.com/contracts/docs/data-processing-agreement-oracle-services-081425.pdf),
+[Oracle transferts](https://www.oracle.com/legal/privacy/services-privacy-policy/),
+[Brevo CGU](https://www.brevo.com/fr/legal/termsofuse/),
+[Brevo hébergement](https://help.brevo.com/hc/en-us/articles/360001005510-Data-storage-location),
+[Stripe DPA](https://stripe.com/legal/dpa), [Stripe transferts](https://stripe.com/en-si/legal/dta),
+[Twilio DPA](https://www.twilio.com/en-us/legal/data-protection-addendum),
+[Twilio SMS UE](https://www.twilio.com/docs/global-infrastructure/sms-eu-data-residency),
+[WhatsApp DPT](https://www.whatsapp.com/legal/business-data-processing-terms),
+[WhatsApp transferts](https://whatsapp.com/legal/business-data-transfer-addendum),
+[Meta Platform Terms](https://developers.facebook.com/terms),
+[Expo CGU](https://expo.dev/terms), [Expo confidentialité](https://expo.dev/privacy-explained),
+[Expo sous-traitants](https://expo.dev/privacy/subprocessors).

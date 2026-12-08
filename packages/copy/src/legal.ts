@@ -50,14 +50,21 @@ export const legalIdentity = {
 /**
  * Prestataires qui traitent des données personnelles pour Velekya (sous-traitants
  * au sens du RGPD). Même liste dans la politique de confidentialité et dans
- * l'accord de sous-traitance. Entités juridiques et garanties à vérifier dans
- * l'accord de traitement de chaque prestataire avant mise en ligne :
- * - Oracle : entité du contrat Oracle Cloud, région Paris / Marseille.
- * - Brevo : Sendinblue SAS (France).
- * - Stripe : Stripe Payments Europe Ltd (Irlande) ; Stripe, Inc. (États-Unis).
- * - Twilio : Twilio Ireland Ltd ; Twilio Inc. (États-Unis).
- * - Meta : Meta Platforms Ireland Ltd ; Meta Platforms, Inc. (États-Unis).
- * - Expo : 650 Industries, Inc. (États-Unis).
+ * l'accord de sous-traitance. Vérifié le 2026-12-02 sur leurs pages publiques
+ * (détail et sources : DEPLOYMENT.md §11) :
+ * - Oracle : DPA Oracle Services ; données dans la région choisie (Paris /
+ *   Marseille) ; accès du support hors UE possible → BCR-p + CCT.
+ * - Brevo : DPA = annexe 3 des CGU ; hébergement UE (OVHcloud FR/DE, Google
+ *   Cloud BE).
+ * - Stripe : DPA avec Stripe Payments Europe Ltd (Irlande) ; transferts vers
+ *   Stripe, LLC (DPF) ; aussi responsable de traitement pour ses propres
+ *   obligations (fraude, réglementation).
+ * - Twilio : DPA ; DPF + CCT ; région Irlande (IE1) disponible pour les SMS.
+ * - Meta : WhatsApp Ireland sous-traitant, transferts vers WhatsApp LLC / Meta
+ *   Platforms, Inc. (DPF). Instagram : pas de conditions de sous-traitance
+ *   propres trouvées.
+ * - Expo (650 Industries, Inc.) : CCT module 2 dans ses CGU, se déclare DPF ;
+ *   ne garde pas le contenu des notifications après envoi.
  */
 export const subprocessors: readonly LegalSection[] = [
   {
@@ -75,7 +82,7 @@ export const subprocessors: readonly LegalSection[] = [
   {
     heading: "Stripe — paiement",
     paragraphs: [
-      "Encaisse les paiements et conserve la carte bancaire si vous l'enregistrez. Velekya ne voit jamais le numéro de la carte. Certaines données peuvent être traitées aux États-Unis.",
+      "Encaisse les paiements et conserve la carte bancaire si vous l'enregistrez. Velekya ne voit jamais le numéro de la carte. Stripe traite aussi certaines données pour son propre compte, pour lutter contre la fraude et respecter ses obligations légales. Certaines données peuvent être traitées aux États-Unis.",
     ],
   },
   {
@@ -93,7 +100,7 @@ export const subprocessors: readonly LegalSection[] = [
   {
     heading: "Expo — notifications de l'application",
     paragraphs: [
-      "Achemine les notifications vers votre téléphone, avec Apple et Google. Une notification contient un titre court, jamais le contenu complet d'un échange. Traitement aux États-Unis.",
+      "Achemine les notifications vers votre téléphone, avec Apple et Google. Une notification contient un titre et, pour une demande à valider, un extrait de 140 caractères au plus. Expo ne la conserve pas après l'envoi. Traitement aux États-Unis.",
     ],
   },
 ];
@@ -313,7 +320,8 @@ export const politiqueConfidentialite: LegalPage = {
       heading: "Où sont hébergées vos données",
       paragraphs: [
         "Vos données sont hébergées en France.",
-        "Certains prestataires peuvent traiter des données hors de l'Union européenne, aux États-Unis : Stripe (paiement), Twilio (SMS et appels), Meta (WhatsApp et Instagram) et Expo (notifications). Ces transferts sont encadrés par la décision d'adéquation de la Commission européenne (« Data Privacy Framework ») ou par les clauses contractuelles types de la Commission européenne, selon le prestataire.",
+        "Certains prestataires peuvent traiter des données hors de l'Union européenne, aux États-Unis : Stripe (paiement), Twilio (SMS et appels), Meta (WhatsApp et Instagram) et Expo (notifications). Le support technique d'Oracle peut aussi, ponctuellement, intervenir depuis l'extérieur de l'Union européenne.",
+        "Ces transferts sont encadrés, selon le prestataire, par la décision d'adéquation de la Commission européenne (« Data Privacy Framework »), par les clauses contractuelles types de la Commission européenne, ou par des règles d'entreprise contraignantes approuvées par les autorités européennes (Oracle).",
       ],
     },
     {
@@ -398,7 +406,7 @@ export const accordSousTraitance: LegalPage = {
     {
       heading: "Transferts hors de l'Union européenne",
       paragraphs: [
-        "Les données sont hébergées en France. Lorsqu'un prestataire les traite aux États-Unis (paiement, SMS et appels, WhatsApp et Instagram, notifications), le transfert est encadré par la décision d'adéquation de la Commission européenne (« Data Privacy Framework ») ou par ses clauses contractuelles types.",
+        "Les données sont hébergées en France. Lorsqu'un prestataire les traite aux États-Unis (paiement, SMS et appels, WhatsApp et Instagram, notifications), ou lorsque le support technique de l'hébergeur intervient depuis l'extérieur de l'Union européenne, le transfert est encadré, selon le prestataire, par la décision d'adéquation de la Commission européenne (« Data Privacy Framework »), par ses clauses contractuelles types, ou par des règles d'entreprise contraignantes approuvées par les autorités européennes.",
       ],
     },
     {
