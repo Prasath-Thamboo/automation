@@ -110,7 +110,7 @@ export const landing = {
       },
       {
         q: "Mes données ?",
-        a: "Elles restent hébergées en France et ne servent à rien d'autre qu'à vous. Vous pouvez tout exporter ou tout effacer quand vous voulez.",
+        a: "Elles sont hébergées en France et ne servent à rien d'autre qu'à vous. Vous pouvez tout exporter ou tout effacer quand vous voulez.",
       },
       {
         q: "Et si je veux arrêter ?",

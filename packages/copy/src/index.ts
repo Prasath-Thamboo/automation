@@ -58,6 +58,7 @@ export { channelPlace, channelLabels, channelsCopy, publicForm } from "./channel
 export { switchesCopy } from "./switches";
 export { helpCopy } from "./help";
 export { subscribeCopy, savedCardCopy, cancelCopy, CANCELED_DATA_DAYS } from "./subscribe";
+export { accountDataCopy } from "./account";
 
 import { glossary } from "./glossary";
 

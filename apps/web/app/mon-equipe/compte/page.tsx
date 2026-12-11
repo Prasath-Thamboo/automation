@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { cancelCopy, subscribeCopy } from "@velekya/copy";
+import { accountDataCopy, cancelCopy, subscribeCopy } from "@velekya/copy";
 import { sessionApi } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import {
@@ -121,11 +121,8 @@ export default async function ComptePage() {
       </div>
 
       <div className="card mt-6">
-        <h2 className="text-xl text-ink-900">Vos données</h2>
-        <p className="mt-1 text-base text-ink-700">
-          Elles restent en France et ne servent qu&apos;à vous. Vous pouvez tout exporter ou tout
-          effacer.
-        </p>
+        <h2 className="text-xl text-ink-900">{accountDataCopy.title}</h2>
+        <p className="mt-1 text-base text-ink-700">{accountDataCopy.body}</p>
         <div className="mt-3">
           <ExportButton />
         </div>

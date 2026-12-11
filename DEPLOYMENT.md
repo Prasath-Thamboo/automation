@@ -19,7 +19,8 @@ référence des variables et des contraintes.
 | Stockage S3-compatible | documents (factures/devis HTML, exports RGPD) | **région UE**, bucket privé |
 | SMTP | emails transactionnels (lien magique, devis, factures) | fournisseur UE |
 
-Aucune donnée client ne doit transiter hors UE.
+Base, Redis et sauvegardes : en France (promesse publique ci-dessous).
+Certains prestataires traitent des données hors UE — voir plus bas.
 
 **Promesse publique : données hébergées en France** (landing, FAQ, politique
 de confidentialité). Choisir une région France pour la base, Redis et le
@@ -27,10 +28,11 @@ stockage — ou faire revoir ces textes (`packages/copy`) avant la mise en ligne
 La phrase ne dit plus « chez un hébergeur français » (2026-12-02) : elle reste
 vraie sur Oracle Cloud région Paris / Marseille comme chez OVHcloud. Les
 prestataires de canaux et de notifications (Twilio, Meta, Expo, Stripe)
-traitent des données hors UE : la phrase « aucune donnée personnelle n'est
-transférée en dehors de l'Union européenne » de la politique de
-confidentialité est à faire valider par un juriste (clauses contractuelles
-types, liste des sous-traitants).
+traitent des données hors UE (États-Unis) : la politique de confidentialité
+ne promet plus l'absence de transfert ; elle les déclare (section « Transferts
+hors de l'Union européenne », DPF / clauses contractuelles types, liste des
+sous-traitants dans `packages/copy/src/legal.ts`) — à faire relire par un
+juriste. Aucun texte client ne doit dire que les données « restent en France ».
 
 ## 2. Variables d'environnement (production)
 
