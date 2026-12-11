@@ -6,8 +6,8 @@ Monorepo Turborepo/pnpm. Trois livrables : **API** (`apps/api`, NestJS),
 
 À lire avec `SECURITY.md` et le §9.4 du cahier des charges.
 
-**Kit de mise en ligne sur un serveur unique** (Docker + Caddy, Oracle Always
-Free puis VPS payant) : `deploy/README.md`. Le présent document reste la
+**Kit de mise en ligne sur un serveur unique** (Docker + Caddy, VPS OVHcloud
+en France ; image construite par GitHub Actions) : `deploy/README.md`. Le présent document reste la
 référence des variables et des contraintes.
 
 ## 1. Services managés (région UE)
@@ -25,8 +25,12 @@ Certains prestataires traitent des données hors UE — voir plus bas.
 **Promesse publique : données hébergées en France** (landing, FAQ, politique
 de confidentialité). Choisir une région France pour la base, Redis et le
 stockage — ou faire revoir ces textes (`packages/copy`) avant la mise en ligne.
-La phrase ne dit plus « chez un hébergeur français » (2026-12-02) : elle reste
-vraie sur Oracle Cloud région Paris / Marseille comme chez OVHcloud. Les
+Serveur retenu (2026-12-11) : VPS-1 OVHcloud, localisation France. Les
+disques d'un VPS OVH ne sont pas chiffrés au repos par défaut (dette :
+sauvegardes hors serveur à chiffrer, `rclone crypt`). Le VPS standard n'est
+**pas certifié HDS** : le métier dentiste fait circuler des données de santé
+(douleur, soins) — faire valider par un juriste avant le 1er client dentiste
+(offre HDS d'OVHcloud sinon). Les
 prestataires de canaux et de notifications (Twilio, Meta, Expo, Stripe)
 traitent des données hors UE (États-Unis) : la politique de confidentialité
 ne promet plus l'absence de transfert ; elle les déclare (section « Transferts
@@ -238,7 +242,7 @@ l'ouverture de chaque compte, et à refaire si un prestataire change.
 
 | Prestataire | Accord de traitement (DPA) | Où sont les données | Transferts hors UE | À faire à l'ouverture du compte |
 |---|---|---|---|---|
-| **Oracle** (hébergement) | DPA Oracle Services, intégré au contrat | Région choisie à l'activation (Paris ou Marseille) | Accès ponctuel du support hors UE : BCR-p + CCT. Pas de certification DPF trouvée | Choisir Paris/Marseille **comme région d'origine** (non modifiable). Noter l'entité contractante pour `legalIdentity.host` |
+| **OVHcloud** (hébergement) | Annexe « Traitement de données personnelles » des conditions générales OVHcloud | VPS localisé en France (choisi à la commande) | À vérifier : liste des sous-traitants ultérieurs du DPA | Télécharger le DPA pour le registre. Vérifier l'entité contractante (OVH SAS) pour `legalIdentity.host` |
 | **Brevo** (emails) | Annexe 3 des CGU, acceptée à l'inscription | UE : OVHcloud France/Allemagne, sauvegardes Google Cloud Belgique | Aucun annoncé | Rien de plus. Télécharger le DPA pour le registre |
 | **Stripe** (paiement) | DPA avec Stripe Payments Europe Ltd (compte hors Amériques), inclus dans le contrat | UE + États-Unis | Vers Stripe, LLC : DPF (en premier), CCT en secours | Créer le compte en **France**. Stripe est aussi responsable de traitement pour la fraude et la réglementation (mentionné dans la politique) |
 | **Twilio** (SMS, appels) | Data Protection Addendum, inclus dans les conditions | États-Unis par défaut. **Région Irlande (IE1) disponible pour les SMS** (GA juin 2026), pas pour les appels | DPF + CCT ; support hors UE possible même en IE1 | Facultatif : passer les SMS en IE1 = clés propres à la région + `TWILIO_API_URL=https://api.dublin.ie1.twilio.com` (à tester, les appels restent en US1) |
@@ -252,9 +256,7 @@ et Expo sur la liste officielle <https://www.dataprivacyframework.gov/list>.
 À tenir à jour : un **registre des traitements** (art. 30) avec ce tableau, les
 DPA téléchargés et les durées de `politiqueConfidentialite`.
 
-Sources : [Oracle DPA](https://www.oracle.com/contracts/docs/data-processing-agreement-oracle-services-081425.pdf),
-[Oracle transferts](https://www.oracle.com/legal/privacy/services-privacy-policy/),
-[Brevo CGU](https://www.brevo.com/fr/legal/termsofuse/),
+Sources : [Brevo CGU](https://www.brevo.com/fr/legal/termsofuse/),
 [Brevo hébergement](https://help.brevo.com/hc/en-us/articles/360001005510-Data-storage-location),
 [Stripe DPA](https://stripe.com/legal/dpa), [Stripe transferts](https://stripe.com/en-si/legal/dta),
 [Twilio DPA](https://www.twilio.com/en-us/legal/data-protection-addendum),

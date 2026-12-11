@@ -3,18 +3,21 @@
 Tout tourne sur **un seul serveur Linux** avec Docker : base PostgreSQL, Redis,
 API, site, et Caddy qui gère le HTTPS tout seul. Le même kit sert pour :
 
-- **Phase 1 — sans client** : Oracle Cloud « Always Free » (gratuit), région
-  Paris ou Marseille. Seul coût : le nom de domaine.
-- **Phase 2 — dès le 1er client** : un VPS payant en France (OVHcloud,
-  Scaleway…). Déménagement = sauvegarde → nouveau serveur → restauration
-  (§ 9).
+- **Aujourd'hui** : un VPS OVHcloud **VPS-1** en France (2 vCores, 4 Go,
+  40 Go, ~4,57 € TTC/mois).
+- **Quand ça grossit** (beaucoup de flux n8n sur mesure) : passer au modèle
+  supérieur chez OVH, ou déménager (sauvegarde → nouveau serveur →
+  restauration, § 9).
 
-Durée : environ 2 h la première fois, dont une bonne partie à attendre (DNS,
-construction de l'image).
+Le serveur **ne construit pas** l'application : GitHub la construit après
+chaque CI verte sur `main` (`.github/workflows/image.yml`) et le serveur
+télécharge l'image toute prête. C'est ce qui permet de tenir sur 4 Go.
+
+Durée : environ 1 h la première fois, dont une bonne partie à attendre (DNS).
 
 | Fichier | Rôle |
 |---|---|
-| `Dockerfile` | image unique API + site, construite sur le serveur |
+| `Dockerfile` | image unique API + site, construite par GitHub (ou sur le serveur, `IMAGE_SOURCE=build`) |
 | `docker-compose.prod.yml` | la pile (postgres, redis, migrate, api, web, caddy, n8n facultatif) |
 | `caddy/Caddyfile` | domaines + HTTPS automatique |
 | `env.example` | modèle de `deploy/.env` (configuration + secrets, jamais commité) |
@@ -33,33 +36,25 @@ construction de l'image).
    encaissement réel tant que vous restez en mode test.
 4. Une adresse email où recevoir le lien de connexion au back-office.
 
-## 2. Créer le serveur (Oracle Cloud Always Free)
+## 2. Créer le serveur (VPS OVHcloud)
 
-1. Inscription sur <https://signup.cloud.oracle.com>. **Région d'origine :
-   « France Central (Paris) » ou « France South (Marseille) »** — elle ne se
-   change plus ensuite, et c'est elle qui rend vraie la phrase « vos données
-   sont hébergées en France ». Une carte bancaire est demandée pour vérifier
-   l'identité ; rien n'est prélevé tant qu'on reste dans « Always Free ».
-2. *Compute → Instances → Create instance* :
-   - **Image** : Canonical Ubuntu 24.04 ;
-   - **Shape** : *Ampere* `VM.Standard.A1.Flex`, **4 OCPU, 24 Go** (marqué
-     « Always Free-eligible ») ;
-   - **Boot volume** : 100 Go (jusqu'à 200 Go gratuits) ;
-   - **SSH** : « Generate a key pair », télécharger la clé privée.
-   - Si Oracle répond **« Out of capacity »** : réessayer plus tard ou
-     changer de « availability domain ». C'est fréquent ; ça finit par passer.
-3. Ouvrir les ports web : *Instance → Subnet → Default Security List → Add
-   Ingress Rules* : source `0.0.0.0/0`, TCP, ports **80** puis **443** (et
-   UDP 443, facultatif). Le pare-feu interne de la machine est ouvert par
-   `install.sh`.
-4. Noter l'**IP publique** de l'instance.
+1. OVHcloud → *Bare Metal Cloud → VPS → Commander* : **VPS-1**,
+   localisation **France**, système **Ubuntu 24.04** (distribution seule,
+   sans application), sans engagement.
+2. **Clé SSH** (recommandé) — sur le PC, PowerShell :
+   `ssh-keygen -t ed25519 -C "velekya-vps"`, puis coller le contenu de
+   `$HOME\.ssh\id_ed25519.pub` dans le champ « Clé SSH » de la commande.
+   Sans clé, OVH envoie un mot de passe par email.
+3. L'email de livraison donne l'**IP publique** et l'utilisateur (`ubuntu`).
+   Le pare-feu réseau OVH est ouvert par défaut ; `install.sh` ouvre 80/443
+   dans `ufw` s'il est actif.
 
-Les disques Oracle sont chiffrés au repos par défaut (exigence de
-`DEPLOYMENT.md` §1).
+Le VPS standard n'est **pas certifié HDS** (données de santé) : à faire
+valider avant le premier client dentiste (`DEPLOYMENT.md` §1).
 
-> Autre hébergeur (VPS OVHcloud, Scaleway, Hetzner…) : même chose, avec
-> Ubuntu 22.04 ou 24.04, **au moins 4 Go de mémoire** conseillés (sinon
-> `install.sh` ajoute du swap et le build est lent), ports 22/80/443 ouverts.
+> Autre hébergeur : même chose, Ubuntu 22.04 ou 24.04, au moins 4 Go de
+> mémoire, ports 22/80/443 ouverts. Sur ARM (Oracle Ampere…), l'image GitHub
+> est amd64 uniquement : mettre `IMAGE_SOURCE=build` dans `deploy/.env`.
 
 ## 3. Le DNS
 
@@ -112,8 +107,21 @@ sudo git clone https://github.com/Prasath-Thamboo/automation.git /opt/velekya
 cd /opt/velekya
 sudo bash deploy/install.sh        # 1er passage : Docker, pare-feu, crée deploy/.env
 sudo nano deploy/.env              # compléter (voir ci-dessous)
-sudo bash deploy/install.sh        # 2e passage : construit et démarre (~15 min)
+sudo bash deploy/install.sh        # 2e passage : télécharge l'image et démarre (~5 min)
 ```
+
+**Une seule fois, avant le 2e passage** : rendre l'image téléchargeable sans
+identifiants. Sur GitHub → profil → *Packages* → `velekya-app` → *Package
+settings* → *Change visibility* → **Public** (elle ne contient aucun secret :
+le code est déjà public, les secrets restent dans `deploy/.env`). Si le
+paquet n'existe pas encore : onglet *Actions* → « Image de production » →
+*Run workflow*.
+
+Autres domaines que `velekya.fr` / `api.velekya.fr` : dépôt GitHub →
+*Settings → Secrets and variables → Actions → Variables* : `SITE_URL` et
+`API_URL` (adresses complètes en `https://`), puis relancer « Image de
+production ». `install.sh` refuse une image construite pour d'autres
+domaines.
 
 À compléter dans `deploy/.env` : `ACME_EMAIL`, `SEED_STAFF_EMAIL`,
 `SMTP_USER`, `SMTP_PASS`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Le
@@ -141,8 +149,10 @@ Après un `git push` sur `main` :
 cd /opt/velekya && sudo bash deploy/update.sh
 ```
 
-Récupère le code, **sauvegarde la base**, construit la nouvelle image (le site
-reste en ligne pendant ce temps), applique les migrations, redémarre (coupure
+Attendre que GitHub ait fini de construire l'image (onglet *Actions*, CI puis
+« Image de production », ~15 min après le push). Le script récupère le code,
+**sauvegarde la base**, télécharge l'image de ce commit (le site reste en
+ligne pendant ce temps), applique les migrations, redémarre (coupure
 de quelques secondes), vérifie.
 
 **Revenir en arrière** : `sudo bash deploy/update.sh --rollback` remet l'image
@@ -160,8 +170,8 @@ plus la sauvegarde prise juste avant la mise à jour (§ 8).
     `scp -i cle.key ubuntu@IP:/opt/velekya/deploy/backups/*.dump .`
     (le dossier est réservé à root : `sudo chmod -R a+r` ponctuellement, ou
     copier d'abord dans `/home/ubuntu`) ;
-  - automatique : `sudo apt install rclone`, `sudo rclone config` (ex. Oracle
-    Object Storage, 20 Go gratuits, type « S3 compatible »), puis dans
+  - automatique : `sudo apt install rclone`, `sudo rclone config` (ex. OVHcloud
+    Object Storage, type « S3 compatible »), puis dans
     `deploy/.env` : `BACKUP_RCLONE_REMOTE=nom-du-remote:velekya-backups`.
 - **Restaurer** : `sudo bash deploy/restore.sh deploy/backups/velekya-….dump`
   (demande de taper `RESTAURER`, remplace toutes les données).
@@ -169,9 +179,9 @@ plus la sauvegarde prise juste avant la mise à jour (§ 8).
 Le seul autre état à conserver est `deploy/.env`. Redis ne contient que des
 files de travail ; les certificats HTTPS se régénèrent seuls.
 
-## 9. Phase 2 : déménager vers un serveur payant
+## 9. Déménager vers un autre serveur
 
-1. Nouveau serveur (VPS en France), DNS **pas encore** basculé.
+1. Nouveau serveur, DNS **pas encore** basculé.
 2. Ancien serveur : `sudo bash deploy/backup.sh`, récupérer le `.dump`.
 3. Nouveau serveur : cloner, **recopier le même `deploy/.env`**, puis
    `sudo bash deploy/install.sh`. Le HTTPS échouera tant que le DNS pointe
@@ -217,8 +227,9 @@ sudo $C exec postgres psql -U velekya velekya   # console SQL
 | Symptôme | Piste |
 |---|---|
 | `install.sh` s'arrête sur « À renseigner » | compléter `deploy/.env` et relancer |
-| Le site ne s'ouvre pas du tout | ports 80/443 de la Security List Oracle (§ 2.3), DNS (`dig +short velekya.fr`) |
+| Le site ne s'ouvre pas du tout | DNS (`dig +short velekya.fr`), pare-feu (`sudo ufw status`), pare-feu réseau dans l'espace client OVH |
+| « Image … introuvable » | GitHub n'a pas fini ou a échoué (onglet *Actions*) ; paquet `velekya-app` pas public (§ 6) |
 | Erreur de certificat | DNS pas encore propagé ; `logs caddy` ; Caddy réessaie seul |
 | « L'API ne répond pas » | `logs api` : une variable de `deploy/.env` invalide est nommée en clair au démarrage |
 | Aucun email de connexion | `logs api` (erreur SMTP), identifiants Brevo, domaine authentifié chez Brevo |
-| Build tué (« Killed ») | mémoire insuffisante : vérifier le swap (`swapon --show`) |
+| Build tué (« Killed »), avec `IMAGE_SOURCE=build` | mémoire insuffisante : vérifier le swap (`swapon --show`) ou revenir à l'image GitHub |

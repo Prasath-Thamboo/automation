@@ -5,7 +5,7 @@
 #
 # 1er passage : installe Docker, prépare le système, crée deploy/.env (secrets
 #               générés) puis s'arrête pour que vous complétiez ce fichier.
-# 2e passage  : vérifie deploy/.env, construit, démarre, crée le compte admin et
+# 2e passage  : vérifie deploy/.env, télécharge l'image, démarre, crée le compte admin et
 #               le catalogue, programme la sauvegarde quotidienne.
 # Relançable sans risque. Guide complet : deploy/README.md.
 source "$(dirname "$0")/lib.sh"
@@ -24,7 +24,7 @@ fi
 systemctl enable --now docker >/dev/null
 docker compose version >/dev/null || die "Le plugin docker compose est absent."
 
-# Petites machines : le build du site a besoin de ~4 Go de mémoire.
+# Petites machines : marge pour n8n, et pour le build si IMAGE_SOURCE=build.
 mem_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
 if [ "$mem_mb" -lt 6000 ] && ! swapon --show | grep -q /swapfile; then
   say "Mémoire ${mem_mb} Mo : ajout de 4 Go de swap"
@@ -32,7 +32,7 @@ if [ "$mem_mb" -lt 6000 ] && ! swapon --show | grep -q /swapfile; then
   grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 
-# Pare-feu : les images Ubuntu d'Oracle Cloud bloquent tout sauf SSH dans iptables.
+# Pare-feu : ufw s'il est actif ; certaines images (Oracle Cloud) bloquent tout sauf SSH dans iptables.
 say "Pare-feu : ouverture de 80 et 443"
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
   ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw allow 443/udp >/dev/null
@@ -118,7 +118,7 @@ for d in "$(env_get SITE_DOMAIN)" "www.$(env_get SITE_DOMAIN)" "$(env_get API_DO
 done
 
 # --- Démarrage ---------------------------------------------------------------
-build_image
+fetch_image
 say "Démarrage (base, Redis, migrations, API, site, HTTPS)"
 dc up -d --remove-orphans
 check_running

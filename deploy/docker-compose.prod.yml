@@ -135,6 +135,10 @@ services:
       WEBHOOK_URL: https://${N8N_DOMAIN:-localhost}/
       N8N_PROXY_HOPS: "1"
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-}
+      # Historique des exécutions : 14 jours, 10 000 au plus (petit disque).
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "336"
+      EXECUTIONS_DATA_PRUNE_MAX_COUNT: "10000"
     volumes:
       - n8n_data:/home/node/.n8n
 

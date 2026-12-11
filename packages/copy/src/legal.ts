@@ -34,14 +34,14 @@ export const legalIdentity = {
   publicationDirector: TODO, // directeur de la publication (nom, qualité)
   contactEmail: "bonjour@velekya.fr",
   /**
-   * Hébergeur (LCEN art. 6) : Oracle Cloud Infrastructure, région Paris ou
-   * Marseille. Reprendre l'entité, l'adresse et le téléphone indiqués dans le
-   * contrat Oracle (à remplacer par le VPS France le jour de la migration).
+   * Hébergeur (LCEN art. 6) : VPS OVHcloud en France. Entité et coordonnées
+   * reprises des mentions légales d'OVHcloud — à revérifier sur le contrat
+   * (et à changer en cas de déménagement, deploy/README.md § 9).
    */
   host: {
-    name: TODO,
-    address: TODO,
-    phone: TODO,
+    name: "OVH SAS",
+    address: "2 rue Kellermann, 59100 Roubaix, France",
+    phone: "1007",
   },
   /** Contact « données personnelles » (aucun DPO désigné à ce jour). */
   privacyEmail: "confidentialite@velekya.fr",
@@ -52,8 +52,9 @@ export const legalIdentity = {
  * au sens du RGPD). Même liste dans la politique de confidentialité et dans
  * l'accord de sous-traitance. Vérifié le 2026-12-02 sur leurs pages publiques
  * (détail et sources : DEPLOYMENT.md §11) :
- * - Oracle : DPA Oracle Services ; données dans la région choisie (Paris /
- *   Marseille) ; accès du support hors UE possible → BCR-p + CCT.
+ * - OVHcloud : DPA OVHcloud (annexe « Traitement de données personnelles »
+ *   des conditions générales) ; VPS en France. Sous-traitants ultérieurs et
+ *   éventuels accès hors UE à vérifier dans ce DPA.
  * - Brevo : DPA = annexe 3 des CGU ; hébergement UE (OVHcloud FR/DE, Google
  *   Cloud BE).
  * - Stripe : DPA avec Stripe Payments Europe Ltd (Irlande) ; transferts vers
@@ -68,7 +69,7 @@ export const legalIdentity = {
  */
 export const subprocessors: readonly LegalSection[] = [
   {
-    heading: "Oracle — hébergement",
+    heading: "OVHcloud — hébergement",
     paragraphs: [
       "Héberge le site, l'application, la base de données et les sauvegardes, dans un centre de données situé en France.",
     ],
@@ -320,8 +321,8 @@ export const politiqueConfidentialite: LegalPage = {
       heading: "Où sont hébergées vos données",
       paragraphs: [
         "Vos données sont hébergées en France.",
-        "Certains prestataires peuvent traiter des données hors de l'Union européenne, aux États-Unis : Stripe (paiement), Twilio (SMS et appels), Meta (WhatsApp et Instagram) et Expo (notifications). Le support technique d'Oracle peut aussi, ponctuellement, intervenir depuis l'extérieur de l'Union européenne.",
-        "Ces transferts sont encadrés, selon le prestataire, par la décision d'adéquation de la Commission européenne (« Data Privacy Framework »), par les clauses contractuelles types de la Commission européenne, ou par des règles d'entreprise contraignantes approuvées par les autorités européennes (Oracle).",
+        "Certains prestataires peuvent traiter des données hors de l'Union européenne, aux États-Unis : Stripe (paiement), Twilio (SMS et appels), Meta (WhatsApp et Instagram) et Expo (notifications).",
+        "Ces transferts sont encadrés, selon le prestataire, par la décision d'adéquation de la Commission européenne (« Data Privacy Framework »), par les clauses contractuelles types de la Commission européenne.",
       ],
     },
     {
@@ -406,7 +407,7 @@ export const accordSousTraitance: LegalPage = {
     {
       heading: "Transferts hors de l'Union européenne",
       paragraphs: [
-        "Les données sont hébergées en France. Lorsqu'un prestataire les traite aux États-Unis (paiement, SMS et appels, WhatsApp et Instagram, notifications), ou lorsque le support technique de l'hébergeur intervient depuis l'extérieur de l'Union européenne, le transfert est encadré, selon le prestataire, par la décision d'adéquation de la Commission européenne (« Data Privacy Framework »), par ses clauses contractuelles types, ou par des règles d'entreprise contraignantes approuvées par les autorités européennes.",
+        "Les données sont hébergées en France. Lorsqu'un prestataire les traite aux États-Unis (paiement, SMS et appels, WhatsApp et Instagram, notifications), le transfert est encadré, selon le prestataire, par la décision d'adéquation de la Commission européenne (« Data Privacy Framework ») ou par ses clauses contractuelles types.",
       ],
     },
     {

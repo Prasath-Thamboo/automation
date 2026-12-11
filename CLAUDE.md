@@ -735,8 +735,13 @@ pnpm dev                        # api (:3333) + web (:3000)
     (web Mon compte / Mes documents, mobile Mon compte). Copy `cancelCopy`.
 
 - **Kit de mise en ligne : fait (2026-12-02).** Dossier `deploy/` : un seul serveur
-  Docker (Oracle Always Free région Paris/Marseille en phase 1, VPS France au 1er
-  client). `Dockerfile` (image unique API + web, construite sur le serveur car
+  Docker — **VPS-1 OVHcloud en France** (retenu le 2026-12-11, Oracle abandonné).
+  L'image est construite par GitHub Actions (`.github/workflows/image.yml`, après
+  une CI verte sur `main`, publiée sur `ghcr.io/prasath-thamboo/velekya-app:<sha>`)
+  et **téléchargée** par le serveur (`fetch_image` dans `deploy/lib.sh`) ;
+  `IMAGE_SOURCE=build` = construction sur place. Les URL publiques sont figées
+  dans l'image (variables de dépôt `SITE_URL` / `API_URL`), vérifiées par label.
+  n8n : historique des exécutions purgé à 14 jours. `Dockerfile` (image unique API + web, construite sur le serveur car
   `NEXT_PUBLIC_*` est figé au build ; amd64/arm64), `docker-compose.prod.yml`
   (postgres, redis AOF, `migrate` one-shot, api, web, caddy HTTPS auto, n8n en
   profil ; les domaines sont des alias réseau de Caddy → le site joint l'API sans
@@ -921,8 +926,8 @@ pnpm dev                        # api (:3333) + web (:3000)
 ### À renseigner avant mise en ligne du site public (Lot 1)
 
 `packages/copy/src/legal.ts` (`legalIdentity`) : raison sociale, forme juridique, capital,
-SIREN, RCS, TVA intracom, siège social, directeur de publication, hébergeur (entité
-Oracle du contrat : nom, adresse, téléphone). Durée du journal de sécurité dans
+SIREN, RCS, TVA intracom, siège social, directeur de publication, hébergeur (OVH SAS
+renseigné le 2026-12-11, à revérifier sur le contrat). Durée du journal de sécurité dans
 `politiqueConfidentialite` (l'audit n'est pas purgé aujourd'hui). Entités juridiques des
 prestataires à vérifier (commentaire de `subprocessors`). Pages `/sous-traitance` (accord
 art. 28, partie des CGV) et `/suppression-compte` (URL exigée par Google Play) ajoutées le
